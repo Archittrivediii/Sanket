@@ -1,0 +1,27 @@
+# Third-party software
+
+Every library, model and tool used by Sanket. Add a row in the same commit that adds the dependency.
+
+## In the app
+
+| Name | Version | Licence | Used for |
+| --- | --- | --- | --- |
+| [Kotlin standard library](https://kotlinlang.org) | 2.5.0 | Apache 2.0 | Language runtime |
+| [Jetpack Compose](https://developer.android.com/jetpack/compose) with Material 3 | BOM 2026.12.00 | Apache 2.0 | Screens |
+| [AndroidX Activity Compose](https://developer.android.com/jetpack/androidx/releases/activity) | 1.13.0 | Apache 2.0 | Hosting Compose screens |
+| [Bouncy Castle](https://www.bouncycastle.org) `bcprov-jdk18on` | 1.87 | Bouncy Castle Licence (MIT style) | Ed25519 signatures |
+
+These also bring in other AndroidX, Kotlin and kotlinx libraries, Guava ListenableFuture, JSpecify and JetBrains annotations, all Apache 2.0.
+
+## Build and test only
+
+| Name | Version | Licence | Used for |
+| --- | --- | --- | --- |
+| [Gradle](https://gradle.org) | 9.9.4 | Apache 2.0 | Build; its wrapper is in this repository |
+| [Android Gradle plugin](https://developer.android.com/build) | 9.5.3 | Apache 2.0 | Android build |
+| [Kotlin Gradle and Compose compiler plugins](https://kotlinlang.org) | 2.5.0 | Apache 2.0 | Compiling Kotlin |
+| [JUnit](https://junit.org) | 6.1.3 | EPL 2.0 | Unit tests |
+
+## Models
+
+None yet.

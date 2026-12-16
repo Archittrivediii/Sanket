@@ -1,0 +1,28 @@
+# Build output
+.gradle/
+.kotlin/
+build/
+captures/
+.cxx/
+
+# Machine and editor files
+local.properties
+.idea/
+*.iml
+.DS_Store
+
+# Never commit: signing keys, private keys
+*.jks
+*.keystore
+keystore.properties
+*.pem
+*.key
+*.p12
+*.pk8
+
+# Never commit: AI and speech model files
+*.litertlm
+*.task
+*.tflite
+*.gguf
+/models/
