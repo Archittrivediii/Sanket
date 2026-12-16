@@ -70,12 +70,17 @@ The hop byte is outside the signature because relays change it. The coordinator 
 ## Receiving and relaying
 
 1. Drop a message with the wrong version, an unknown type, a bad length or an impossible value.
-2. Identify an SOS by incident ID, sender tag and revision. Identify a split piece by incident ID, type, body check and piece number.
+2. Two messages are the same only if every byte except the hop byte matches. An altered copy is therefore kept beside the real one, and can neither replace nor block it.
 3. If it is new, save it with one hop fewer left and one more taken. Show it even when no hops remain, but do not repeat it.
 4. If it is a repeat with more hops left, keep the higher count.
 5. Wait a random 100 to 500 ms, then broadcast for 3 seconds.
 6. Repeat using the schedule below. Skip one turn if three other radio addresses repeated it since the last turn; never skip twice in a row.
-7. Order the queue: acknowledgements, then SOS by urgency, then place text. Give every fourth turn to the longest-waiting message.
+7. Choose the next message in this order:
+   - Every fourth turn goes to the longest-waiting message.
+   - Otherwise, acknowledgements and SOS messages take turns when both are waiting. One acknowledgement is 5 pieces, so sending them all first would hold back new SOS messages.
+   - SOS messages go by urgency. Among equals, the longest-waiting goes first. An older revision goes after all current ones.
+   - Place text goes last.
+8. Keep repeating at most three incidents per sender tag at normal priority. Further ones from that tag go after everything else, but are still shown and repeated.
 
 | Age on this phone | Repeat about every |
 | --- | --- |
@@ -96,9 +101,9 @@ Never drop an SOS because of its details. Read a reserved location source as no 
 
 **Rejoining:** the newest copy of each piece replaces the older one, so the sender's repeats can correct a forged piece.
 
-**Same incident ID, different sender tag:** keep both and mark them as conflicting. Never overwrite the first.
+**Same incident ID, but a different sender tag or different contents in the same revision:** keep both and mark them as conflicting. Never overwrite the first.
 
-**Verified reply:** accept a sequence number only if it is higher than the last one from that key for that incident. “Seen” does not stop relaying. “Resolved” ends SOS repeats after the reply has been passed on.
+**Verified reply:** accept a sequence number only if it is higher than the last one from that key for that incident. “Seen” does not stop relaying. “Resolved” ends repeats of the SOS revisions the responder saw, after the reply has been passed on. It does not end repeats of a newer revision, or of an incident marked as conflicting.
 
 **Demo builds only:** add one byte at the end with the transmitting phone’s number, so each phone can ignore all but its chosen neighbours.
 

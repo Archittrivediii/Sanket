@@ -21,7 +21,7 @@ Tasks marked **Claude Code** are coding work. Tasks marked **Team** need people 
 
 ## Friday 18: relay and the full loop
 
-- [ ] **T7 (Claude Code): relay engine.** In `:core`, write the queue, repeat schedule, hop limit, duplicate check and expiry, plus `SimTransport`. Use an injected clock and random source so tests are repeatable.
+- [x] **T7 (Claude Code): relay engine.** In `:core`, write the queue, repeat schedule, hop limit, duplicate check and expiry, plus `SimTransport`. Use an injected clock and random source so tests are repeatable.
   - Check: in a simulated line of 5 phones with 50% message loss, the SOS reaches the end and the reply returns. A phone that arrives 10 minutes late still gets the SOS.
 - [ ] **T8 (Claude Code): background relay.** Add the foreground service and Room storage, and reload the queue after a restart.
   - Check (Team): a locked phone still relays after 30 minutes.

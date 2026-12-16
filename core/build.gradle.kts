@@ -17,6 +17,7 @@ dependencies {
     api(libs.coroutines.core)
     implementation(libs.bouncycastle)
 
+    testImplementation(libs.coroutines.test)
     testImplementation(libs.junit.jupiter)
     testRuntimeOnly(libs.junit.platform.launcher)
 }

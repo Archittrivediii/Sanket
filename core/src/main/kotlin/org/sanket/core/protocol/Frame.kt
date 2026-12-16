@@ -68,3 +68,6 @@ internal fun ByteArray.uint(index: Int, count: Int) =
 internal fun ByteArray.put(index: Int, count: Int, value: Int) {
     for (i in 0 until count) this[index + i] = (value shr (8 * (count - 1 - i))).toByte()
 }
+
+/** A copy with only the hop byte changed, which is all a relay may change. */
+internal fun ByteArray.withHops(hops: Hops) = copyOf().also { it.put(1, 1, hops.encode()) }
