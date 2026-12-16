@@ -8,6 +8,8 @@ captures/
 # Machine and editor files
 local.properties
 .idea/
+.vscode/
+bin/
 *.iml
 .DS_Store
 

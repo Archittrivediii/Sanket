@@ -2,7 +2,7 @@
 
 Sanket is a native Android app that carries an SOS from phone to phone over Bluetooth, with no SIM signal, Wi-Fi, internet or satellite link. It is an entry for Round 2 of the iQOO Builders Cup.
 
-**Status:** project setup and a range-test app, which sends and receives between two real phones at a desk. Range is not measured yet. The message format and urgency rules are written and tested in `:core`. The Sanket app itself is still a placeholder.
+**Status:** project setup and a range-test app, which sends and receives between two real phones at a desk. Range is not measured yet. The message format and urgency rules are written and tested in `:core`. A test SOS has been sent in both directions between a Motorola G85 and a OnePlus 10R at close range, using a debug-only check screen. There is no relaying yet, and the main Sanket screen is still a placeholder.
 
 ## Modules
 

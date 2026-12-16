@@ -16,7 +16,7 @@ Tasks marked **Claude Code** are coding work. Tasks marked **Team** need people 
   - Check: every test vector in `03-message-protocol.md` matches byte for byte. Malformed input is rejected without a crash.
 - [x] **T5 (Claude Code): urgency rules.** One test per row of the table, and one per flag.
   - Check: all tests pass.
-- [ ] **T6 (Claude Code): Bluetooth transport.** Implement `MeshTransport` with broadcast and filtered scanning.
+- [x] **T6 (Claude Code): Bluetooth transport.** Implement `MeshTransport` with broadcast and filtered scanning.
   - Check (Team): phone B shows an SOS from phone A, both in airplane mode with Bluetooth on.
 
 ## Friday 18: relay and the full loop

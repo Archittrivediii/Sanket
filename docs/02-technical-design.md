@@ -23,7 +23,7 @@ Everything above the radio depends on one interface. The simulated version runs 
 
 ```kotlin
 interface MeshTransport {
-    val received: Flow<ReceivedFrame>   // bytes, signal strength, time
+    val received: Flow<ReceivedFrame>   // bytes, signal strength, radio address, time
     suspend fun broadcast(frame: ByteArray, durationMs: Long)
     fun start()
     fun stop()

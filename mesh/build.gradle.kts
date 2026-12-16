@@ -20,5 +20,6 @@ android {
 }
 
 dependencies {
-    implementation(project(":core"))
+    api(project(":core"))
+    implementation(libs.coroutines.android)
 }

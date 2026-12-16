@@ -14,6 +14,7 @@ kotlin {
 }
 
 dependencies {
+    api(libs.coroutines.core)
     implementation(libs.bouncycastle)
 
     testImplementation(libs.junit.jupiter)
