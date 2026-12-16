@@ -1,0 +1,92 @@
+# Build plan
+
+Four days, 17 to 20 December 2026. The exact cut-off time on the 20th is not published, so the app and video should be ready to submit by the night of the 19th.
+
+Tasks marked **Claude Code** are coding work. Tasks marked **Team** need people and phones.
+
+## Thursday 17: messages and radio
+
+- [x] **T1 (Claude Code): project setup.** Create the four modules, `.gitignore`, `THIRD_PARTY.md` and a basic `README.md`.
+  - Check: `./gradlew test assembleDebug` succeeds.
+- [ ] **T2 (Claude Code): range-test app.** Build `:rangetest` as described in `05-test-and-demo.md`, with the support check, send, receive and CSV export.
+  - Check: the app installs and shows the support results.
+- [ ] **T3 (Team): range test.** Run it at 25, 50, 75 and 100 m and fill in the results table. Film it, since this is proof for the video.
+  - Check: the working distance is written down, with phone models.
+- [ ] **T4 (Claude Code): message format.** In `:core`, write the encoder, decoder, splitting, rejoining, signing and checking.
+  - Check: every test vector in `03-message-protocol.md` matches byte for byte. Malformed input is rejected without a crash.
+- [ ] **T5 (Claude Code): urgency rules.** One test per row of the table, and one per flag.
+  - Check: all tests pass.
+- [ ] **T6 (Claude Code): Bluetooth transport.** Implement `MeshTransport` with broadcast and filtered scanning.
+  - Check (Team): phone B shows an SOS from phone A, both in airplane mode with Bluetooth on.
+
+## Friday 18: relay and the full loop
+
+- [ ] **T7 (Claude Code): relay engine.** In `:core`, write the queue, repeat schedule, hop limit, duplicate check and expiry, plus `SimTransport`. Use an injected clock and random source so tests are repeatable.
+  - Check: in a simulated line of 5 phones with 50% message loss, the SOS reaches the end and the reply returns. A phone that arrives 10 minutes late still gets the SOS.
+- [ ] **T8 (Claude Code): background relay.** Add the foreground service and Room storage, and reload the queue after a restart.
+  - Check (Team): a locked phone still relays after 30 minutes.
+- [ ] **T9 (Claude Code): demo tools.** In debug builds only, add the neighbour filter, hop display and fake-reply button.
+  - Check (Team): an SOS travels A to B to C to D, with the hop count shown.
+- [ ] **T10 (Claude Code): survivor screens.** Home, confirm and status, following `01-requirements.md`. Include the 2-second hold to send.
+  - Check: a typed SOS can be sent in under 20 seconds, and the 2-second hold works with nothing typed.
+- [ ] **T11 (Claude Code): trust.** Add responder key creation, QR enrolment, the signed responder list and reply checking.
+  - Check: enrolled, unknown, altered and replayed replies each behave as `05-test-and-demo.md` describes.
+- [ ] **T12 (Claude Code): responder list.** Role filter, urgency order, Accept and Reject.
+  - Check (Team): a typed SOS gets a verified "Acknowledged" over three hops.
+
+**This is the minimum version worth submitting. Tag it `mvp` in Git and record a short backup video tonight.**
+
+## Saturday 19: voice, AI and polish
+
+- [ ] **T13 (Claude Code): text rules.** Cover English, Hinglish and Devanagari, with number words and negation.
+  - Check: scored on all 30 sentences, with results saved to `docs/results/language.md`. No missed Medical or Rescue.
+- [ ] **T14 (Claude Code): voice.** On-device recogniser for `hi-IN` and `en-IN`. The Hindi recogniser may return Hinglish speech in Devanagari, including English words such as "बिल्डिंग", so the rules must accept those too.
+  - Check (Team): both languages work in airplane mode.
+- [ ] **T15 (Claude Code): on-device AI.** LiteRT-LM with Gemma 3 1B, loaded from app storage through a file picker, with a 5-second limit and strict JSON checking.
+  - Check (Team): suggestions appear as marked chips, and turning the model off changes nothing else. Record time and memory.
+- [ ] **T16 (Claude Code): place and last position.** Send place text and the last known position with its age.
+  - Check: both reach the responder; an SOS still sends with neither.
+- [ ] **T17 (Claude Code): coordinator screen.** One simple list with possible-duplicate groups and Split.
+  - Check: two reports of one building form one group, and can be split.
+- [ ] **T18 (Claude Code): readiness check and polish.** Readiness screen, clear permission prompts, large touch targets, dark theme, Hindi and English labels, and no crash when a permission is denied.
+  - Check (Team): someone outside the team sends an SOS without help.
+- [ ] **T19 (Team): outdoor filming.** Run the hop test at the measured distance and film it.
+  - Check: one clean take of the full loop.
+
+## Sunday 20: prove and submit
+
+- [ ] **T20 (Team): fault and battery tests.** Work through the table in `05-test-and-demo.md` and write down the results.
+- [ ] **T21 (Claude Code): fix only faults that break a Must requirement.** No new features.
+- [ ] **T22 (Claude Code): release.** Signed release APK, README with measured results, limits, setup steps and credits.
+  - Check: a fresh clone builds by following the README alone.
+- [ ] **T23 (Team): deck and video.** Follow `07-judging-and-submission.md`.
+- [ ] **T24 (Team): submit several hours early.** Open every link in a private browser window first.
+
+## Splitting the work
+
+Teams have at most three people.
+
+| Person | Covers |
+| --- | --- |
+| 1 | Radio and background: T2, T3, T6, T8, T9 |
+| 2 | Core and trust: T1, T4, T5, T7, T11, T13 |
+| 3 | Screens, voice and submission: T10, T12, T14 to T19, T23 |
+
+Use separate Git branches, and merge at least twice a day. Working alone, follow the task order.
+
+## If time runs short
+
+Cut in this order: long-range mode, coordinator screen, duplicate grouping, Hindi labels. If the AI model fails on your phones by Saturday evening, submit with the rules, and report honestly that the model was tested and dropped.
+
+Never cut the signature check, store and carry, the honest status wording or the range test.
+
+## Biggest risks
+
+| Risk | Early sign | Response |
+| --- | --- | --- |
+| Range is below 50 m | T3 | Use the measured distance, test long-range mode, add phones |
+| A phone stops relaying when locked | T8 | Unrestricted battery use, auto-start, or another model |
+| A phone cannot broadcast | T2 | Use it as a receiver only, or replace it |
+| No offline Hindi speech pack | T14 | Vosk, or typed input |
+| AI is slow or runs out of memory | T15 | Rules only |
+| Late submission | Saturday night without an `mvp` video | Stop building and submit what works |

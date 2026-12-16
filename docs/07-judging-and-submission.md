@@ -1,0 +1,69 @@
+# Judging and submission
+
+Round 2 is worth 100 points. The organisers publish the weights but do not define the criteria, so the "evidence" column is our reading.
+
+| Criterion | Points | Evidence to show |
+| --- | --- | --- |
+| Technical merit and feasibility | 35 | Three real hops in airplane mode, a verified reply, the measured range table, passing tests and a clean repository |
+| Innovation | 20 | Hinglish speech turned into a 24-byte SOS on the phone; a fake reply rejected live |
+| Business viability | 20 | Who pays, why, and the first customer to approach |
+| Phone readiness | 15 | Works while locked, offline voice and AI, readiness screen, and measured battery, speed and memory |
+| Presentation, on the team video | 10 | A clear story, with real phones far apart outdoors |
+
+Ties go to the higher technical score.
+
+## Submission checklist
+
+- [ ] Ask the mentor for the exact deadline, video length, deck format and whether an APK is wanted
+- [ ] Project repository, open to the judges
+- [ ] Demo video
+- [ ] Pitch deck
+- [ ] Release APK, if accepted
+- [ ] `THIRD_PARTY.md`, crediting open-source libraries and models
+
+Rules: teams of up to 3; any Android phone for this round; original work made during the event; public AI tools allowed.
+
+Sources: [official site](https://iqoobuilderscup.reskilll.com/) and [iQOO Community post](https://community.iqoo.com/in/thread/186684), both read on 17 December 2026.
+
+## Business case
+
+These are proposals to test, not facts. Never present a customer, price or partner that does not exist.
+
+| Who | What they get | How it earns |
+| --- | --- | --- |
+| Survivors and the public | The full SOS app | Free, always |
+| Disaster agencies and relief organisations | Responder enrolment, coordinator tools and training | Yearly licence |
+| Factories, mines, campuses and large events | Emergency messaging where signal is weak or overloaded | Yearly fee per site |
+| Phone makers such as iQOO | A built-in emergency feature that sets their phones apart | Licence per model or per year |
+
+**Where to start:** one campus or factory. Everyone can install the app in advance, so there are enough phones nearby, which is the hardest condition to meet in public.
+
+**Before recording the video:** speak to two or three people who run safety at a campus, factory or relief group. Ask what they do today when the network fails. Quote them only with permission.
+
+## Pitch deck: 8 slides
+
+1. The problem: phones work, towers do not
+2. The live result: one SOS, three hops, one verified reply
+3. How it works: the message-flow diagram
+4. What is new, compared with Bitchat, Bridgefy, Briar and Meshtastic. Check each claim before using it.
+5. Proof: range, language, battery and fault-test results
+6. Why the phone: microphone, on-device AI, Bluetooth, location
+7. Business: first customer, who pays, path to phone makers
+8. Limits and next steps: nearby phones needed, no encryption yet, iPhone later
+
+## Team video
+
+Plan for about 3 minutes until the organisers confirm a length.
+
+| Time | Show |
+| --- | --- |
+| 0:00 to 0:20 | No signal. A person says the Hinglish SOS into the phone. |
+| 0:20 to 0:50 | The chips appear, one is corrected, the SOS is sent |
+| 0:50 to 1:30 | Outdoor shot: four phones apart, airplane mode visible, hops counted on screen |
+| 1:30 to 1:50 | The responder accepts; the survivor's phone shows "Acknowledged" |
+| 1:50 to 2:10 | A fake reply is marked unverified |
+| 2:10 to 2:30 | Measured results table |
+| 2:30 to 2:50 | Who pays and where it starts |
+| 2:50 to 3:00 | Limits stated plainly, then the team |
+
+Film real phones, not a simulation. If the neighbour filter or simulator appears, label it on screen.

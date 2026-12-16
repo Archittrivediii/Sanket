@@ -1,0 +1,100 @@
+# Product requirements
+
+The first version succeeds when a typed Hinglish SOS crosses three Bluetooth hops in airplane mode and a verified reply comes back.
+
+## Who uses it
+
+| User | Situation | Needs |
+| --- | --- | --- |
+| Survivor | Frightened, perhaps injured, one hand free, low battery | Send help details in seconds and know if anyone has seen them |
+| Relay | Anyone nearby with the app | Nothing to do; the phone relays in the background |
+| Responder | In the field, choosing where to go | See the most urgent requests for their team and accept one |
+| Coordinator | Matching teams to incidents | See all incidents, spot duplicates and enrol responders beforehand |
+
+## First version
+
+| ID | Requirement | Done when | Priority |
+| --- | --- | --- | --- |
+| R1 | Send an SOS from typed text | Text becomes editable chips, and one tap sends | Must |
+| R2 | Send without details | Holding SOS for 2 seconds sends a Rescue request with no typing | Must |
+| R3 | Relay in the background | A locked phone still relays after 30 minutes | Must |
+| R4 | Store and carry | An SOS reaches a phone that arrives 10 minutes later | Must |
+| R5 | Signed acknowledgement | Status changes only after a valid responder signature | Must |
+| R6 | Reject fake replies | An unknown key shows “Unverified reply” and never changes the status | Must |
+| R7 | Location without live GPS | A place description and last known position both arrive | Must |
+| R8 | Role-filtered list | A medical responder sees medical requests, most urgent first | Must |
+| R9 | Group possible duplicates | Matching reports are grouped, can be split, and are never deleted | Should |
+| R10 | Readiness check | One screen shows whether the phone is ready to work offline | Must |
+| R11 | Voice input | Hindi and English speech works in airplane mode | Must |
+| R12 | On-device AI | The model suggests additions; rules still work without it | Must |
+
+**Left for later:** signal finder, offline maps, photos and voice notes, encryption, resource matching, more languages and iPhone.
+
+## Screens
+
+**1. Survivor home**
+
+```
++------------------------------+
+|  Bluetooth on    3 phones    |
+|                              |
+|          [   SOS   ]         |
+|     Hold 2 seconds to send   |
+|                              |
+|  [ Speak ]      [ Type ]     |
+|  If you have signal, call 112|
++------------------------------+
+```
+
+**2. Confirm before sending**
+
+```
++------------------------------+
+| Is this right?               |
+| [Rescue x] [Medical x] [+]   |
+| People  - 3 +   Injured - 1 +|
+| Floor   - 3 +                |
+| Place: Near Shiv Mandir      |
+| Last position: 2 hours old   |
+| [ Read aloud ]  [ SEND SOS ] |
++------------------------------+
+```
+
+**3. Survivor status**
+
+| Status | Exact meaning |
+| --- | --- |
+| Sending | This phone is broadcasting; nobody is known to have heard it |
+| Relayed | Another phone was heard repeating this SOS |
+| Acknowledged | A verified responder has seen it |
+| Help on the way | A verified responder accepted and set out |
+
+Buttons: **Update**, **I am safe**. The screen also says: “Keep Bluetooth on. Stay where you are if it is safe.”
+
+**4. Responder list**
+
+```
++------------------------------+
+| Medical team      12 open    |
+| CRITICAL  Rescue + Medical   |
+| 3 people, 1 injured, floor 3 |
+| Near Shiv Mandir             |
+| 4 min ago, 2 hops, 2 reports |
+| [ Accept ]      [ Reject ]   |
++------------------------------+
+```
+
+Reject means “my team cannot take this”. The request stays open for everyone else.
+
+**5. Coordinator board:** all incidents by urgency, possible-duplicate groups with Split, and Enrol responder.
+
+**6. Readiness check:** Bluetooth, permissions, battery exemption, speech packs, responder keys, saved position and AI model. Each shows Ready or Fix.
+
+## Rules the app must never break
+
+- Never say “delivered” or “help is coming” without a verified reply.
+- Never block an SOS because location, speech, AI or a detail is missing.
+- Never let AI choose urgency, or remove something the survivor entered.
+- Never hide or delete a report as fake or duplicate. Mark it and keep it visible.
+- Treat “I am safe” as a report. Keep the incident visible, because the message could be forged.
+- Before the first send, say that nearby phones can read the location and health details.

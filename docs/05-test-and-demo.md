@@ -1,0 +1,77 @@
+# Test and demo plan
+
+Measure the real range before building the app. The working distance is the furthest one where at least 95% of messages arrive within 60 seconds.
+
+## Setup for every test
+
+1. Turn on airplane mode, then Bluetooth. Keep Wi-Fi off.
+2. Turn Location on, because some phones will not scan without it.
+3. Charge phones above 50% and remove metal or thick cases.
+4. Write down the phone models, the weather and who is holding each phone.
+
+## Range-test app
+
+This is a throwaway tool with one screen:
+
+- Support check: broadcasting, extended broadcasting and long-range mode
+- Send: 20 numbered test messages, one at a time, each repeated for up to 60 seconds
+- Receive: messages received, time to first copy, copies heard and signal strength
+- Export: a CSV file
+
+## Range results
+
+Each cell records messages received out of 20. Test both directions, because phones differ.
+
+| Condition | 25 m | 50 m | 75 m | 100 m |
+| --- | --- | --- | --- | --- |
+| Open ground, phones held up |  |  |  |  |
+| Open ground, receiver in pocket |  |  |  |  |
+| Through one building or wall |  |  |  |  |
+| Open ground, long-range mode |  |  |  |  |
+
+| Result | Action |
+| --- | --- |
+| 19 or 20 at 100 m | Space the phones 100 m apart |
+| 19 or 20 at 50 m but not 100 m | Space them 50 m apart and claim 50 m |
+| Under 19 at 50 m | Use 25 m, add relay phones, or rely on long-range mode if it passed |
+
+Claim only distances you measured, with the phone models named.
+
+## App tests
+
+| Test | Steps | Pass |
+| --- | --- | --- |
+| Three hops outdoors | Four phones in a line at the working distance, 10 SOS messages | At least 9 reach D, and their replies reach A within 5 minutes |
+| Locked relay | Lock the middle phones for 30 minutes, then send | The SOS still passes |
+| Store and carry | Send with no phone nearby; bring one into range after 10 minutes | The SOS arrives |
+| Broken chain | Switch off B, send, then switch B on | The SOS continues |
+| Restart | Restart a relay phone, then open the app | Saved messages resume |
+| Fake reply | Reply with a key that is not enrolled | Marked unverified; status unchanged |
+| Altered reply | Change one byte of a valid reply | Rejected |
+| Old reply | Replay an earlier sequence number | Ignored |
+| No location | Turn Location off after setup and send | Sent if the phone allows; otherwise the app says what to switch on |
+| Flood | Send 200 messages from one tag | Other SOS messages still pass |
+| Battery | Relay for 2 hours with the screen off | Drain recorded |
+
+In a straight line, each phone may also hear the one after next. Record the hop count; use the neighbour filter only when hops must be forced.
+
+## Demo script: about 4 minutes
+
+| Phone | Role |
+| --- | --- |
+| A | Survivor 1, Hinglish |
+| B | Survivor 2, English, and relay |
+| C | Coordinator and relay |
+| D | Enrolled responder |
+
+1. Show all four phones in airplane mode with no SIM signal.
+2. Say that the neighbour filter is on because the phones share one room. Show the hop count.
+3. On A, enter: “building gir gayi, teesri manzil pe 3 log fase hain, ek ko chot lagi hai”.
+4. Correct one chip, add the place “Near Shiv Mandir” and send.
+5. On B, report the same building in English, with the same place.
+6. On C, show one possible-duplicate group with two reports, marked Critical.
+7. On B, tap the debug button that sends a fake reply. A shows “Unverified reply” and its status does not change.
+8. On D, accept A’s request. A changes to “Acknowledged”.
+9. Show the outdoor range results, then state the limits: nearby phones are needed, and delivery is not guaranteed.
+
+**Backups:** typed text if voice fails, the simulated mesh if Bluetooth is jammed, and the recorded video last. Say clearly when a backup is being shown.

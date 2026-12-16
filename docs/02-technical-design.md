@@ -1,0 +1,121 @@
+# Technical design
+
+The app is one Android project with a pure Kotlin core, so most logic can be tested on a laptop without phones.
+
+## Approaches considered
+
+| Approach | Strength | Weakness | Decision |
+| --- | --- | --- | --- |
+| Bluetooth broadcasts | No pairing; tiny messages repeat many times | Small payload; timing is ours to manage | **Proposed** |
+| Google Nearby Connections | Quick to start; larger payloads | Phones must connect; less control over relaying | Fallback |
+| Direct Bluetooth connections | Larger messages | Links drop at the edge of range | Not used |
+
+## Code modules
+
+| Module | Contains | Android code? |
+| --- | --- | --- |
+| `:core` | Message encoder, splitting, relay rules, urgency, text rules, signatures, duplicate grouping | No |
+| `:mesh` | Bluetooth sending and scanning, foreground service, simulated transport | Yes |
+| `:app` | Compose screens, Room database, speech, AI, location | Yes |
+| `:rangetest` | Throwaway range-test app | Yes |
+
+Everything above the radio depends on one interface. The simulated version runs many virtual phones in unit tests.
+
+```kotlin
+interface MeshTransport {
+    val received: Flow<ReceivedFrame>   // bytes, signal strength, time
+    suspend fun broadcast(frame: ByteArray, durationMs: Long)
+    fun start()
+    fun stop()
+}
+```
+
+## Platform choices
+
+| Item | Choice |
+| --- | --- |
+| Minimum Android | 12 (API 31) for the first version; lower later to reach older phones |
+| Storage | Room |
+| Signatures | Ed25519 through Bouncy Castle, the same code on phone and laptop |
+| Private key | Encrypted with an Android Keystore key |
+| Speech | `SpeechRecognizer.createOnDeviceSpeechRecognizer`, `hi-IN` and `en-IN`; Vosk as fallback |
+| AI model | Gemma 3 1B through LiteRT-LM, loaded before the event and not inside the app file |
+
+Gemma 3 1B is [529 MB, and Google recommends at least 4 GB of memory](https://developers.googleblog.com/en/gemma-3-on-mobile-and-web-with-google-ai-edge/). Phones below that use rules only.
+
+## Bluetooth
+
+1. Broadcast with `startAdvertisingSet`: legacy mode, not connectable, high power, about 100 ms interval.
+2. Put the message in manufacturer data under company ID `0xFFFF`, which is for testing only. A public release needs an assigned ID.
+3. Scan with a filter on that ID, because Android stops unfiltered scans when the screen turns off.
+4. Use one broadcast set and swap its contents from the relay queue.
+5. Restart the scan about every 8 minutes, because Android downgrades very long scans. Never start more than 5 scans in 30 seconds.
+6. Check `isLeCodedPhySupported()` and `isLeExtendedAdvertisingSupported()` before offering long-range mode. These checks come with [Android 8.0 and later](https://source.android.com/docs/core/connect/bluetooth/ble_advertising).
+
+Confirm the scan timings on the real phones, because phone makers change them.
+
+**Permissions:** `BLUETOOTH_SCAN`, `BLUETOOTH_ADVERTISE`, `BLUETOOTH_CONNECT`, `ACCESS_FINE_LOCATION`, `RECORD_AUDIO`, `POST_NOTIFICATIONS`, `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_CONNECTED_DEVICE`, `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`.
+
+The relay runs as a `connectedDevice` foreground service. Android requires [its own manifest permission and a granted Bluetooth permission](https://developer.android.com/develop/background-work/services/fgs/service-types) first. iQOO, Vivo, Xiaomi and similar phones may also need auto-start enabled by hand.
+
+## Understanding the message
+
+1. Rules always run first, on typed or spoken text. They match English, Hinglish and Devanagari keywords, number words and negation such as "koi fasa nahi".
+2. If the model is ready, it returns fixed-format JSON within 5 seconds. Anything late or invalid is dropped.
+3. The model may add chips, marked "suggested". It may not remove what the rules found.
+4. The survivor edits and confirms. Only confirmed values are sent.
+
+```json
+{"needs":["rescue","medical"],"affected":3,"injured":1,"flags":[],"floor":3,"place":null}
+```
+
+## Urgency rules
+
+The first matching row wins. Have a medical or rescue professional review this table before any real use.
+
+| Urgency | Condition |
+| --- | --- |
+| Critical | Severe bleeding, oxygen need, breathing trouble or unconscious, or Rescue with anyone injured |
+| High | Any other Rescue, insulin need, pregnancy, or Medical with anyone injured |
+| Moderate | Any other Medical, Water, or an infant, elderly or mobility flag |
+| Low | Food, Shelter or Other alone |
+
+Receiving phones recalculate urgency from the contents and ignore a mismatched value. Within a level, older requests come first, so nobody waits forever.
+
+## Possible duplicates
+
+Two reports are grouped when all three are true:
+
+- They were created within 60 minutes of each other.
+- They share at least one need.
+- Their positions are within 150 m, or their place descriptions share a distinctive word. Two positions clearly further apart never match.
+
+The group shows how many different sender tags reported it. That count is a hint, not proof, because tags can be faked.
+
+## Stored data
+
+| Table | Main fields |
+| --- | --- |
+| `incident` | id, revision, sender tag, needs, flags, counts, urgency, position, floor, place, created, received, hops |
+| `frame` | key, bytes, hops left, next send time, expiry |
+| `ack` | incident id, responder key id, sequence, status, verified, time |
+| `responder_key` | key id, public key, name, team, enrolled time |
+| `duplicate_group` | group id, incident ids, split by user |
+
+## Trust
+
+1. Each responder phone creates its own key pair. The private key never leaves the phone.
+2. Before the event, the coordinator scans each responder's QR code.
+3. The coordinator signs the list of responder public keys. Every phone loads that list by QR code or file.
+4. The organisation's root public key is built into the app, so a forged list is rejected.
+5. An acknowledgement from a key outside the list is shown as unverified.
+
+## Known limits
+
+| Limit | Effect | Handling |
+| --- | --- | --- |
+| SOS messages are unsigned | Anyone can send or alter a false report | Shown as unverified claims; limits per sender tag and radio address |
+| Messages are not encrypted | Nearby phones can read location and health flags | Clear notice; encryption planned |
+| A stolen responder phone stays trusted | It can send valid replies until lists are updated | Short-lived lists; stated openly |
+| Radio flooding | An attacker can jam a small area | Cannot be prevented in an app |
+| Battery use | Constant scanning drains the phone | Measured in testing; slower repeats below 15% |
