@@ -14,18 +14,46 @@ Measure the real range before building the app. The working distance is the furt
 This is a throwaway tool with one screen:
 
 - Support check: broadcasting, extended broadcasting and long-range mode
-- Send: 20 numbered test messages, one at a time, each repeated for up to 60 seconds
-- Receive: messages received, time to first copy, copies heard and signal strength
+- Receive: automatic while the app is open. Shows messages received, time to first copy, copies heard and signal strength
+- Send: one button sends 20 numbered test messages, one at a time, each repeated for 60 seconds
 - Export: a CSV file
+
+A run takes 20 minutes. Both phones send at about the same time, so one run measures both directions.
+
+### Order of runs
+
+| Run | Condition | Distance |
+| --- | --- | --- |
+| 1 | Open ground, both phones held up | 50 m |
+| 2 | Open ground, both phones held up | 100 m |
+| 3 | Open ground, both phones in pockets | 50 m |
+| 4 | Open ground, both phones in pockets | 100 m |
+
+Then, if there is time:
+
+- 50 m failed: test 25 m.
+- 50 m passed but 100 m failed: test 75 m.
+- Wall and long-range mode come last.
+
+For each run, choose the same condition and distance on both phones, tap **Send 20 messages** on both, and wait for both to finish. Save the CSV on both phones after the last run, or sooner. Do not count a run that was stopped early.
+
+## Phones
+
+Support results as reported by the team on 17 December 2026. Sending and receiving between them is not confirmed yet.
+
+| Phone | Android | Broadcasting | Long-range mode |
+| --- | --- | --- | --- |
+| Motorola G85 | 16 | Yes | Yes |
+| OnePlus 10R | 15 | Yes | Yes |
 
 ## Range results
 
-Each cell records messages received out of 20. Test both directions, because phones differ.
+Each cell records messages received out of 20, as A to B / B to A, because phones differ. Leave a cell blank if it was not tested.
 
 | Condition | 25 m | 50 m | 75 m | 100 m |
 | --- | --- | --- | --- | --- |
 | Open ground, phones held up |  |  |  |  |
-| Open ground, receiver in pocket |  |  |  |  |
+| Open ground, both phones in pockets |  |  |  |  |
 | Through one building or wall |  |  |  |  |
 | Open ground, long-range mode |  |  |  |  |
 

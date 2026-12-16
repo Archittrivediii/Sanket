@@ -58,6 +58,6 @@ Every phone runs the same app and can relay. A missing phone in the chain delays
 | [Technical design](02-technical-design.md) | Structure the code and handle Android’s limits |
 | [Message protocol](03-message-protocol.md) | Write the encoder, relay and signature check |
 | [Build plan](04-build-plan.md) | Assign work and check progress each day |
-| [Test and demo](05-test-and-demo.md) | Measure range at 25 to 100 m and rehearse |
+| [Test and demo](05-test-and-demo.md) | Measure range, starting at 50 and 100 m, and rehearse |
 | [Language test set](06-language-test-set.md) | Score the message understanding with numbers |
 | [Judging and submission](07-judging-and-submission.md) | Match the work to the scores, and prepare the deck and video |

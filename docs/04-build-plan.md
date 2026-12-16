@@ -8,9 +8,9 @@ Tasks marked **Claude Code** are coding work. Tasks marked **Team** need people 
 
 - [x] **T1 (Claude Code): project setup.** Create the four modules, `.gitignore`, `THIRD_PARTY.md` and a basic `README.md`.
   - Check: `./gradlew test assembleDebug` succeeds.
-- [ ] **T2 (Claude Code): range-test app.** Build `:rangetest` as described in `05-test-and-demo.md`, with the support check, send, receive and CSV export.
+- [x] **T2 (Claude Code): range-test app.** Build `:rangetest` as described in `05-test-and-demo.md`, with the support check, send, receive and CSV export.
   - Check: the app installs and shows the support results.
-- [ ] **T3 (Team): range test.** Run it at 25, 50, 75 and 100 m and fill in the results table. Film it, since this is proof for the video.
+- [ ] **T3 (Team): range test.** Do the four runs at 50 m and 100 m in `05-test-and-demo.md`, then 25 or 75 m if needed, and fill in the results table. Film it, since this is proof for the video.
   - Check: the working distance is written down, with phone models.
 - [ ] **T4 (Claude Code): message format.** In `:core`, write the encoder, decoder, splitting, rejoining, signing and checking.
   - Check: every test vector in `03-message-protocol.md` matches byte for byte. Malformed input is rejected without a crash.
