@@ -22,4 +22,5 @@ dependencies {
 
 tasks.test {
     useJUnitPlatform()
+    inputs.file("../docs/06-language-test-set.md") // the urgency tests read it
 }

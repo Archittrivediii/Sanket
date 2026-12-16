@@ -14,7 +14,7 @@ Tasks marked **Claude Code** are coding work. Tasks marked **Team** need people 
   - Check: the working distance is written down, with phone models.
 - [x] **T4 (Claude Code): message format.** In `:core`, write the encoder, decoder, splitting, rejoining, signing and checking.
   - Check: every test vector in `03-message-protocol.md` matches byte for byte. Malformed input is rejected without a crash.
-- [ ] **T5 (Claude Code): urgency rules.** One test per row of the table, and one per flag.
+- [x] **T5 (Claude Code): urgency rules.** One test per row of the table, and one per flag.
   - Check: all tests pass.
 - [ ] **T6 (Claude Code): Bluetooth transport.** Implement `MeshTransport` with broadcast and filtered scanning.
   - Check (Team): phone B shows an SOS from phone A, both in airplane mode with Bluetooth on.

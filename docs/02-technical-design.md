@@ -76,9 +76,11 @@ The first matching row wins. Have a medical or rescue professional review this t
 | Urgency | Condition |
 | --- | --- |
 | Critical | Severe bleeding, oxygen need, breathing trouble or unconscious, or Rescue with anyone injured |
-| High | Any other Rescue, insulin need, pregnancy, or Medical with anyone injured |
-| Moderate | Any other Medical, Water, or an infant, elderly or mobility flag |
-| Low | Food, Shelter or Other alone |
+| High | Any other Rescue, insulin need, pregnancy, or anyone injured |
+| Moderate | Any other Medical, Water, an infant, elderly or mobility flag, or no need chosen |
+| Low | Only Food, Shelter or Other, in any mix, or only "reports safe" |
+
+A message that reports safe but also asks for help gets the urgency of that help. "Reports safe" alone is Low, is shown as "Reports safe", and stays visible. The test set calls this "Safe".
 
 Receiving phones recalculate urgency from the contents and ignore a mismatched value. Within a level, older requests come first, so nobody waits forever.
 
