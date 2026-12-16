@@ -86,6 +86,16 @@ The hop byte is outside the signature because relays change it. The coordinator 
 
 These are targets. When many messages wait, the queue order decides and intervals stretch. Expiry uses the time since this phone received the message, since offline clocks can be wrong.
 
+**Impossible values in step 1:**
+
+- Any message: hops left above 8, or hops left plus hops taken not equal to 8.
+- Split messages: no content, a piece number past the total, more than 6 place pieces, a reply without exactly 5 pieces, or a piece of the wrong length. Only the last piece may be shorter than 16 bytes.
+- Rejoined bodies: a wrong body check, a revision above 7, an unknown reply status, text that is not valid UTF-8, or a reply for a different incident from the one on its pieces.
+
+Never drop an SOS because of its details. Read a reserved location source as no location, a reserved accuracy as unknown, and ignore reserved flag bits. Relays change only the hop byte and pass the rest on as received.
+
+**Rejoining:** the newest copy of each piece replaces the older one, so the sender's repeats can correct a forged piece.
+
 **Same incident ID, different sender tag:** keep both and mark them as conflicting. Never overwrite the first.
 
 **Verified reply:** accept a sequence number only if it is higher than the last one from that key for that incident. “Seen” does not stop relaying. “Resolved” ends SOS repeats after the reply has been passed on.
