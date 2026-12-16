@@ -39,7 +39,7 @@ For each run, choose the same condition and distance on both phones, tap **Send 
 
 ## Phones
 
-Support results as reported by the team on 17 December 2026. Sending and receiving between them is not confirmed yet.
+Support results as reported by the team on 17 December 2026. In a short desk trial in normal mode, each phone received the other. Range is not measured yet.
 
 | Phone | Android | Broadcasting | Long-range mode |
 | --- | --- | --- | --- |
