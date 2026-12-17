@@ -119,6 +119,7 @@ Incidents, places and replies are worked out from the `frame` rows, so there is 
 | --- | --- | --- |
 | SOS messages are unsigned | Anyone can send or alter a false report | Shown as unverified claims; limits per sender tag and radio address |
 | A reply covers the incident ID and revision, not the SOS contents | Someone can copy an SOS ID with false details, and the real sender may see "Acknowledged" for a report the responder saw differently | Both versions are kept and marked as conflicting; stated openly. A fix needs a new message format |
+| Relay phones hide an SOS but do not encrypt it | Its owner sees no details, but someone with technical skill could still read them | Never claim that nobody can read it |
 | Messages are not encrypted | Nearby phones can read location and health flags | Clear notice; encryption planned |
 | A stolen responder phone stays trusted | It can send valid replies until lists are updated | Short-lived lists; stated openly |
 | Radio flooding | An attacker can jam a small area | Cannot be prevented in an app |
