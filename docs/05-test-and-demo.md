@@ -69,8 +69,8 @@ Claim only distances you measured, with the phone models named.
 
 | Test | Steps | Pass |
 | --- | --- | --- |
-| Three hops outdoors | Four phones in a line at the working distance, 10 SOS messages | At least 9 reach D, and their replies reach A within 5 minutes |
-| Locked relay | Lock the middle phones for 30 minutes, then send | The SOS still passes |
+| Two hops outdoors | Three phones in a line at the working distance, 10 SOS messages | At least 9 reach C, and their replies reach A within 5 minutes |
+| Locked relay | Lock the middle phone for 30 minutes, then send | The SOS still passes |
 | Store and carry | Send with no phone nearby; bring one into range after 10 minutes | The SOS arrives |
 | Broken chain | Switch off B, send, then switch B on | The SOS continues |
 | Restart | Restart a relay phone, then open the app | Saved messages resume |
@@ -88,18 +88,19 @@ In a straight line, each phone may also hear the one after next. Record the hop 
 | Phone | Role |
 | --- | --- |
 | A | Survivor 1, Hinglish |
-| B | Survivor 2, English, and relay |
-| C | Coordinator and relay |
-| D | Enrolled responder |
+| B | Relay, and survivor 2 in English |
+| C | Enrolled responder and coordinator |
 
-1. Show all four phones in airplane mode with no SIM signal.
+1. Show all three phones in airplane mode with no SIM signal.
 2. Say that the neighbour filter is on because the phones share one room. Show the hop count.
 3. On A, enter: “building gir gayi, teesri manzil pe 3 log fase hain, ek ko chot lagi hai”.
 4. Correct one chip, add the place “Near Shiv Mandir” and send.
 5. On B, report the same building in English, with the same place.
 6. On C, show one possible-duplicate group with two reports, marked Critical.
 7. On B, tap the debug button that sends a fake reply. A shows “Unverified reply” and its status does not change.
-8. On D, accept A’s request. A changes to “Acknowledged”.
+8. On C, accept A’s request. A changes to “Acknowledged”.
 9. Show the outdoor range results, then state the limits: nearby phones are needed, and delivery is not guaranteed.
+
+The team has three phones, so this shows two hops. If a fourth can be borrowed, film three hops as an extra. Until then, say that longer lines were tested only in the simulator.
 
 **Backups:** typed text if voice fails, the simulated mesh if Bluetooth is jammed, and the recorded video last. Say clearly when a backup is being shown.

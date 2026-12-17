@@ -4,7 +4,7 @@ Round 2 is worth 100 points. The organisers publish the weights but do not defin
 
 | Criterion | Points | Evidence to show |
 | --- | --- | --- |
-| Technical merit and feasibility | 35 | Three real hops in airplane mode, a verified reply, the measured range table, passing tests and a clean repository |
+| Technical merit and feasibility | 35 | Two real hops in airplane mode, a verified reply, the measured range table, passing tests and a clean repository |
 | Innovation | 20 | Hinglish speech turned into a 24-byte SOS on the phone; a fake reply rejected live |
 | Business viability | 20 | Who pays, why, and the first customer to approach |
 | Phone readiness | 15 | Works while locked, offline voice and AI, readiness screen, and measured battery, speed and memory |
@@ -43,7 +43,7 @@ These are proposals to test, not facts. Never present a customer, price or partn
 ## Pitch deck: 8 slides
 
 1. The problem: phones work, towers do not
-2. The live result: one SOS, three hops, one verified reply
+2. The live result: one SOS, two hops, one verified reply
 3. How it works: the message-flow diagram
 4. What is new, compared with Bitchat, Bridgefy, Briar and Meshtastic. Check each claim before using it.
 5. Proof: range, language, battery and fault-test results
@@ -59,7 +59,7 @@ Plan for about 3 minutes until the organisers confirm a length.
 | --- | --- |
 | 0:00 to 0:20 | No signal. A person says the Hinglish SOS into the phone. |
 | 0:20 to 0:50 | The chips appear, one is corrected, the SOS is sent |
-| 0:50 to 1:30 | Outdoor shot: four phones apart, airplane mode visible, hops counted on screen |
+| 0:50 to 1:30 | Outdoor shot: three phones apart, airplane mode visible, hops counted on screen |
 | 1:30 to 1:50 | The responder accepts; the survivor's phone shows "Acknowledged" |
 | 1:50 to 2:10 | A fake reply is marked unverified |
 | 2:10 to 2:30 | Measured results table |

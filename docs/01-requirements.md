@@ -1,6 +1,6 @@
 # Product requirements
 
-The first version succeeds when a typed Hinglish SOS crosses three Bluetooth hops in airplane mode and a verified reply comes back.
+The first version succeeds when a typed Hinglish SOS crosses two Bluetooth hops in airplane mode, from victim to relay to rescuer, and a verified reply comes back.
 
 ## Who uses it
 

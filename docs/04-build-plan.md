@@ -34,7 +34,7 @@ Tasks marked **Claude Code** are coding work. Tasks marked **Team** need people 
 - [ ] **T11 (Claude Code): trust.** Add responder key creation, QR enrolment, the signed responder list and reply checking. A phone counts as a responder only if its own key is in the signed list (R13).
   - Check: enrolled, unknown, altered and replayed replies each behave as `05-test-and-demo.md` describes.
 - [ ] **T12 (Claude Code): responder list.** Role filter, urgency order, Accept and Reject. Only responders and coordinators can open it (R13).
-  - Check (Team): a typed SOS gets a verified "Acknowledged" over three hops. The two relay phones never show its details, on screen or in a notification.
+  - Check (Team): with three phones, a typed SOS gets a verified "Acknowledged" over two hops. The relay phone never shows its details, on screen or in a notification.
 
 **This is the minimum version worth submitting. Tag it `mvp` in Git and record a short backup video tonight.**
 
