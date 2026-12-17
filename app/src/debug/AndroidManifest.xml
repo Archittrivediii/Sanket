@@ -5,7 +5,7 @@
         <activity
             android:name=".debug.BluetoothCheckActivity"
             android:exported="true"
-            android:label="Sanket BT check"
+            android:label="Sanket relay check"
             android:taskAffinity="org.sanket.app.check">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />

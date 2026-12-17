@@ -14,9 +14,9 @@ The app is one Android project with a pure Kotlin core, so most logic can be tes
 
 | Module | Contains | Android code? |
 | --- | --- | --- |
-| `:core` | Message encoder, splitting, relay rules, urgency, text rules, signatures, duplicate grouping | No |
-| `:mesh` | Bluetooth sending and scanning, foreground service, simulated transport | Yes |
-| `:app` | Compose screens, Room database, speech, AI, location | Yes |
+| `:core` | Message encoder, splitting, relay rules, simulated transport, urgency, text rules, signatures, duplicate grouping | No |
+| `:mesh` | Bluetooth sending and scanning | Yes |
+| `:app` | Compose screens, foreground service, Room database, speech, AI, location | Yes |
 | `:rangetest` | Throwaway range-test app | Yes |
 
 Everything above the radio depends on one interface. The simulated version runs many virtual phones in unit tests.
@@ -54,9 +54,9 @@ Gemma 3 1B is [529 MB, and Google recommends at least 4 GB of memory](https://de
 
 Confirm the scan timings on the real phones, because phone makers change them.
 
-**Permissions:** `BLUETOOTH_SCAN`, `BLUETOOTH_ADVERTISE`, `BLUETOOTH_CONNECT`, `ACCESS_FINE_LOCATION`, `RECORD_AUDIO`, `POST_NOTIFICATIONS`, `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_CONNECTED_DEVICE`, `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`.
+**Permissions:** `BLUETOOTH_SCAN`, `BLUETOOTH_ADVERTISE`, `BLUETOOTH_CONNECT`, `ACCESS_FINE_LOCATION`, `RECORD_AUDIO`, `POST_NOTIFICATIONS`, `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_CONNECTED_DEVICE`, `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`, `WAKE_LOCK`.
 
-The relay runs as a `connectedDevice` foreground service. Android requires [its own manifest permission and a granted Bluetooth permission](https://developer.android.com/develop/background-work/services/fgs/service-types) first. iQOO, Vivo, Xiaomi and similar phones may also need auto-start enabled by hand.
+The relay runs as a `connectedDevice` foreground service. It keeps the processor awake, because the repeat timers stop when it sleeps. The battery cost must be measured. Android requires [its own manifest permission and a granted Bluetooth permission](https://developer.android.com/develop/background-work/services/fgs/service-types) first. iQOO, Vivo, Xiaomi and similar phones may also need auto-start enabled by hand.
 
 ## Understanding the message
 
@@ -98,11 +98,12 @@ The group shows how many different sender tags reported it. That count is a hint
 
 | Table | Main fields |
 | --- | --- |
-| `incident` | id, revision, sender tag, needs, flags, counts, urgency, position, floor, place, created, received, hops |
-| `frame` | key, bytes, hops left, next send time, expiry |
+| `frame` | key, bytes, own or received, time received, time first heard repeated |
 | `ack` | incident id, responder key id, sequence, status, verified, time |
 | `responder_key` | key id, public key, name, team, enrolled time |
 | `duplicate_group` | group id, incident ids, split by user |
+
+Incidents, places and replies are worked out from the `frame` rows, so there is no second copy to fall out of step. Rows are never deleted. After a restart, the relay queue is rebuilt from them, and each message keeps its age. Age uses this phone's clock, which must stay roughly right across a restart.
 
 ## Trust
 

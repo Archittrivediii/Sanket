@@ -34,16 +34,18 @@ class Relay(
     private val transport: MeshTransport,
     private val nowMs: () -> Long,
     random: Random,
+    private val store: FrameStore? = null,
     private val onEvent: suspend (RelayEvent) -> Unit,
 ) {
     private val queue = RelayQueue(random)
     private val rejoiner = Rejoiner()
     private val wake = Channel<Unit>(Channel.CONFLATED)
 
-    /** Adds messages that this phone created. They are repeated until they expire. */
-    fun send(messages: List<ByteArray>) {
+    /** Adds messages that this phone created. They go on air first, and are then saved. */
+    suspend fun send(messages: List<ByteArray>) {
         messages.forEach { queue.originate(it, nowMs()) }
         wake.trySend(Unit)
+        messages.forEach { store?.save(messageKey(it), it, own = true) }
     }
 
     /** See [RelayQueue.resolved]: verified replies only. */
@@ -52,9 +54,10 @@ class Relay(
         wake.trySend(Unit)
     }
 
-    /** Receives and repeats until cancelled. */
+    /** Loads saved messages, then receives and repeats until cancelled. */
     suspend fun run(): Unit = coroutineScope {
         launch(start = CoroutineStart.UNDISPATCHED) { transport.received.collect(::onReceived) }
+        launch { restore() }
         while (true) {
             when (val turn = queue.next(nowMs())) {
                 is Turn.Send -> try {
@@ -70,23 +73,37 @@ class Relay(
         }
     }
 
+    private suspend fun restore() {
+        val saved = store?.load(REMEMBER_FOR) ?: return
+        saved.forEach { stored ->
+            val frame = queue.restore(stored, nowMs())
+            if (frame is Piece && !stored.own) rejoin(frame)
+        }
+        wake.trySend(Unit)
+    }
+
     private suspend fun onReceived(received: ReceivedFrame) {
         val heard = queue.receive(received.bytes, received.address, nowMs()) ?: return
-        if (heard.isNew) wake.trySend(Unit)
+        if (heard.isChanged) {
+            wake.trySend(Unit)
+            store?.save(messageKey(heard.bytes), heard.bytes, heard.isOwn)
+        }
         when (val frame = heard.frame) {
             is Sos -> when {
                 heard.isOwn -> onEvent(RelayEvent.OwnSosRepeated(frame))
                 heard.isNew -> onEvent(RelayEvent.NewSos(frame))
             }
-            is Piece -> if (!heard.isOwn) {
-                val body = rejoiner.add(frame) ?: return
-                when (frame.type) {
-                    PieceType.PLACE -> PlaceText.decode(body)
-                        ?.let { onEvent(RelayEvent.Place(frame.incidentId, it)) }
-                    PieceType.ACK -> Ack.decode(body, frame.incidentId)
-                        ?.let { onEvent(RelayEvent.UnverifiedReply(it, frame.hops)) }
-                }
-            }
+            is Piece -> if (!heard.isOwn) rejoin(frame)
+        }
+    }
+
+    private suspend fun rejoin(piece: Piece) {
+        val body = rejoiner.add(piece) ?: return
+        when (piece.type) {
+            PieceType.PLACE -> PlaceText.decode(body)
+                ?.let { onEvent(RelayEvent.Place(piece.incidentId, it)) }
+            PieceType.ACK -> Ack.decode(body, piece.incidentId)
+                ?.let { onEvent(RelayEvent.UnverifiedReply(it, piece.hops)) }
         }
     }
 }

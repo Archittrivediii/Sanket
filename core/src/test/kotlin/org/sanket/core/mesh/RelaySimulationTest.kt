@@ -2,6 +2,7 @@ package org.sanket.core.mesh
 
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
@@ -28,13 +29,16 @@ class RelaySimulationTest {
     private val seed = ByteArray(32) { it.toByte() }
     private val publicKey = ResponderKeys.publicKey(seed)
 
-    private inner class Phone(scope: TestScope, network: SimNetwork, name: String, random: Random) {
+    private inner class Phone(
+        scope: TestScope, network: SimNetwork, name: String, random: Random, store: FrameStore? = null,
+    ) {
         val transport = network.phone(name)
         val events = mutableListOf<RelayEvent>()
         val sos = CompletableDeferred<Sos>()
         val place = CompletableDeferred<String>()
         val reply = CompletableDeferred<Ack>()
-        val relay = Relay(transport, { scope.currentTime }, random) { event ->
+        val job: Job
+        val relay = Relay(transport, { scope.currentTime }, random, store) { event ->
             events += event
             when (event) {
                 is RelayEvent.NewSos -> sos.complete(event.sos)
@@ -46,10 +50,15 @@ class RelaySimulationTest {
 
         init {
             transport.start()
-            scope.backgroundScope.launch { relay.run() }
+            job = scope.backgroundScope.launch { relay.run() }
         }
 
-        fun sendSos(id: Int = 1) {
+        fun switchOff() {
+            transport.stop()
+            job.cancel()
+        }
+
+        suspend fun sendSos(id: Int = 1) {
             val sos = Sos(
                 incidentId = id, senderTag = id, needs = setOf(Need.RESCUE), placeTextFollows = true,
                 urgency = Urgency.HIGH, createdMinutes = 0,
@@ -150,5 +159,78 @@ class RelaySimulationTest {
         assertFalse(phones[1].sos.isCompleted)
         phones[0].transport.start()
         withTimeout(MINUTE) { phones[1].sos.await() }
+    }
+
+    private class MemoryStore(private val scope: TestScope) : FrameStore {
+        private class Row(val bytes: ByteArray, val own: Boolean, val savedAt: Long)
+        private val rows = LinkedHashMap<String, Row>()
+
+        override suspend fun save(key: String, bytes: ByteArray, own: Boolean) {
+            rows[key] = Row(bytes, own, rows[key]?.savedAt ?: scope.currentTime)
+        }
+
+        override suspend fun load(withinMs: Long) = rows.values
+            .map { StoredFrame(it.bytes, it.own, scope.currentTime - it.savedAt) }.filter { it.ageMs < withinMs }
+    }
+
+    @Test
+    fun `a relay that restarts still passes on the SOS and the reply it had saved`() = runTest {
+        val random = Random(8)
+        val network = SimNetwork({ currentTime }, random, loss = 0.5)
+        val store = MemoryStore(this)
+        val sender = Phone(this, network, "sender", random)
+        val before = Phone(this, network, "relay", random, store)
+        network.link(sender.transport, before.transport)
+        sender.sendSos()
+        sender.relay.send(Ack.sign(seed, 1, 0, AckStatus.SEEN, 1, 0).toPieces())
+        withTimeout(10 * MINUTE) { before.place.await(); before.reply.await() }
+        before.switchOff()
+        delay(5 * MINUTE)
+
+        val after = Phone(this, network, "relay restarted", random, store)
+        val responder = Phone(this, network, "responder", random)
+        network.link(after.transport, responder.transport)
+        withTimeout(10 * MINUTE) {
+            assertEquals(2, responder.sos.await().hops.taken)
+            responder.place.await()
+            responder.reply.await()
+            assertTrue(after.reply.isCompleted)
+        }
+    }
+
+    @Test
+    fun `an own SOS continues after a restart, and is still known to be ours`() = runTest {
+        val random = Random(9)
+        val network = SimNetwork({ currentTime }, random, loss = 0.0)
+        val store = MemoryStore(this)
+        val before = Phone(this, network, "sender", random, store)
+        before.sendSos()
+        delay(MINUTE)
+        before.switchOff()
+
+        val after = Phone(this, network, "sender restarted", random, store)
+        val other = Phone(this, network, "other", random)
+        network.link(after.transport, other.transport)
+        withTimeout(5 * MINUTE) { assertEquals(1, other.sos.await().hops.taken) }
+        delay(MINUTE)
+        assertTrue(after.events.any { it is RelayEvent.OwnSosRepeated })
+        assertFalse(after.events.any { it is RelayEvent.NewSos })
+    }
+
+    @Test
+    fun `a restart does not extend the 24 hours`() = runTest {
+        val random = Random(10)
+        val network = SimNetwork({ currentTime }, random, loss = 0.0)
+        val store = MemoryStore(this)
+        val before = Phone(this, network, "sender", random, store)
+        before.sendSos()
+        delay(23 * 60 * MINUTE)
+        before.switchOff()
+        val after = Phone(this, network, "sender restarted", random, store)
+        delay(61 * MINUTE)
+        val late = Phone(this, network, "late", random)
+        network.link(after.transport, late.transport)
+        delay(60 * MINUTE)
+        assertFalse(late.sos.isCompleted)
     }
 }

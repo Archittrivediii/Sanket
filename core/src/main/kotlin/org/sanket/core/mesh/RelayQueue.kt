@@ -15,7 +15,7 @@ private const val MINUTE = 60 * SECOND
 private const val HOUR = 60 * MINUTE
 
 private const val REPEAT_FOR = 24 * HOUR
-private const val REMEMBER_FOR = 9 * 24 * HOUR // longer than eight phones could each repeat it
+internal const val REMEMBER_FOR = 9 * 24 * HOUR // longer than eight phones could each repeat it
 private const val RETRY_AFTER = 5 * SECOND
 private const val ENOUGH_OTHERS = 3
 private const val OPEN_INCIDENTS_PER_TAG = 3
@@ -35,8 +35,18 @@ sealed interface Turn {
     data class Wait(val untilMs: Long?) : Turn
 }
 
-/** @property frame as this phone stores it, with one more hop taken */
-class Heard(val frame: Frame, val isNew: Boolean, val isOwn: Boolean)
+/**
+ * @property frame as this phone stores it, with one more hop taken
+ * @property bytes the same, encoded
+ * @property isChanged true if it is new or its hop count went up, so it needs saving
+ */
+class Heard(
+    val frame: Frame,
+    val bytes: ByteArray,
+    val isNew: Boolean,
+    val isOwn: Boolean,
+    val isChanged: Boolean = isNew,
+)
 
 /**
  * Decides what to repeat and when, by the rules in docs/03-message-protocol.md. It has no clock of
@@ -64,28 +74,38 @@ class RelayQueue(private val random: Random, private val maxMessages: Int = 10_0
     @Synchronized
     fun originate(bytes: ByteArray, nowMs: Long) {
         val frame = requireNotNull(Frame.decode(bytes)) { "Not a valid message" }
-        add(key(bytes), Entry(frame, bytes, own = true, since = nowMs, nextAt = nowMs + pause()))
+        add(messageKey(bytes), Entry(frame, bytes, own = true, since = nowMs, nextAt = nowMs + pause()))
+    }
+
+    /** Puts back a message saved before a restart. It keeps its age, so it still expires on time. */
+    @Synchronized
+    fun restore(stored: StoredFrame, nowMs: Long): Frame? {
+        val frame = Frame.decode(stored.bytes) ?: return null
+        val since = nowMs - stored.ageMs.coerceAtLeast(0)
+        add(messageKey(stored.bytes), Entry(frame, stored.bytes, stored.own, since, nextAt = nowMs + pause()))
+        return frame
     }
 
     /** Handles one copy heard. Returns null if it is not a valid message. */
     @Synchronized
     fun receive(bytes: ByteArray, address: String, nowMs: Long): Heard? {
         val hopsLeft = ((Frame.decode(bytes) ?: return null).hops.left - 1).coerceAtLeast(0)
-        val key = key(bytes)
+        val key = messageKey(bytes)
         val known = entries[key]
         if (known == null) {
             val stored = bytes.withHops(Hops(hopsLeft))
             val entry = Entry(Frame.decode(stored)!!, stored, own = false, since = nowMs, nextAt = nowMs + pause())
             add(key, entry)
-            return Heard(entry.frame, isNew = true, isOwn = false)
+            return Heard(entry.frame, stored, isNew = true, isOwn = false)
         }
         known.othersHeard += address
-        if (hopsLeft > known.frame.hops.left) {
+        val moreHops = hopsLeft > known.frame.hops.left
+        if (moreHops) {
             if (known.frame.hops.left == 0) known.nextAt = nowMs + pause()
             known.bytes = known.bytes.withHops(Hops(hopsLeft))
             known.frame = Frame.decode(known.bytes)!!
         }
-        return Heard(known.frame, isNew = false, isOwn = known.own)
+        return Heard(known.frame, known.bytes, isNew = false, isOwn = known.own, isChanged = moreHops)
     }
 
     /**
@@ -218,7 +238,4 @@ class RelayQueue(private val random: Random, private val maxMessages: Int = 10_0
     }
 
     private fun pause() = random.nextLong(100, 501)
-
-    /** Every byte except the hops, so an altered copy never replaces or blocks the real one. */
-    private fun key(bytes: ByteArray) = String(bytes.copyOf().also { it[1] = 0 }, Charsets.ISO_8859_1)
 }
