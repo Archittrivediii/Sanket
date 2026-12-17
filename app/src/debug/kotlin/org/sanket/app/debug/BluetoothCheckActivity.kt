@@ -16,6 +16,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts.RequestMultiplePermissions
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -25,6 +26,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
@@ -38,13 +40,16 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 import org.sanket.app.SanketApp
 import org.sanket.app.relay.FrameRow
 import org.sanket.app.relay.RelayNode
 import org.sanket.app.relay.RelayService
+import org.sanket.app.linePositionSetting
 import org.sanket.app.relay.SanketDatabase
+import org.sanket.core.protocol.Ack
 import org.sanket.core.protocol.Frame
 import org.sanket.core.protocol.Need
 import org.sanket.core.protocol.Piece
@@ -138,14 +143,22 @@ private fun CheckScreen(
             if (permissionAsked) Text("If nothing happens, allow Nearby devices in the phone's app settings.")
         }
         if (unrestricted) Text("Battery: unrestricted") else BigButton("Allow unrestricted battery", onClick = allowBackground)
+        LinePicker()
         BigButton("Send test SOS", status == RadioStatus.LISTENING) { scope.launch { node.send(testSos()) } }
 
         val reports = rows.mapNotNull { row -> (Frame.decode(row.bytes) as? Sos)?.let { row to it } }
         val places = remember(rows) { placesIn(rows) }
+        val replies = remember(rows) { repliesIn(rows) }
         Text("Sent from this phone", style = MaterialTheme.typography.titleMedium)
-        reports.filter { it.first.own }.forEach { (row, sos) -> ReportCard(row, sos, places[sos.incidentId]) }
+        reports.filter { it.first.own }.forEach { (row, sos) ->
+            ReportCard(row, sos, places[sos.incidentId], replies[sos.incidentId].orEmpty())
+        }
         Text("Received from other phones", style = MaterialTheme.typography.titleMedium)
-        reports.filter { !it.first.own }.forEach { (row, sos) -> ReportCard(row, sos, places[sos.incidentId]) }
+        reports.filter { !it.first.own }.forEach { (row, sos) ->
+            ReportCard(row, sos, places[sos.incidentId], replies[sos.incidentId].orEmpty()) {
+                scope.launch { node.send(fakeReply(sos, minutesSinceEpoch(Instant.now()))) }
+            }
+        }
 
         OutlinedButton(clearTestData) { Text("Clear test data and close") }
     }
@@ -173,8 +186,49 @@ private fun placesIn(rows: List<FrameRow>): Map<Int, String> {
         .toMap()
 }
 
+/** A reply this phone received, with the number of hops it took. */
+private class ReceivedReply(val ack: Ack, val hops: Int)
+
+private fun repliesIn(rows: List<FrameRow>): Map<Int, List<ReceivedReply>> {
+    val rejoiner = Rejoiner()
+    return rows.filter { !it.own }.mapNotNull { Frame.decode(it.bytes) as? Piece }.filter { it.type == PieceType.ACK }
+        .mapNotNull { piece ->
+            rejoiner.add(piece)?.let { Ack.decode(it, piece.incidentId) }?.let { ReceivedReply(it, piece.hops.taken) }
+        }
+        .groupBy { it.ack.incidentId }
+}
+
 @Composable
-private fun ReportCard(row: FrameRow, sos: Sos, place: String?) = Card(Modifier.fillMaxWidth()) {
+private fun LinePicker() {
+    val setting = linePositionSetting(LocalContext.current)
+    var position by remember { mutableStateOf(setting.position) }
+    Text("Demo line position", style = MaterialTheme.typography.titleMedium)
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        LinePosition.entries.forEach { option ->
+            FilterChip(
+                selected = position == option,
+                onClick = {
+                    setting.position = option
+                    position = option
+                },
+                label = { Text(if (option == LinePosition.OFF) "Off" else option.name) },
+            )
+        }
+    }
+    if (position != LinePosition.OFF) {
+        val heard = LinePosition.entries.filter(position::hears).joinToString(" and ")
+        Text("NEIGHBOUR FILTER ON: hears only $heard", color = MaterialTheme.colorScheme.error)
+    }
+}
+
+@Composable
+private fun ReportCard(
+    row: FrameRow,
+    sos: Sos,
+    place: String?,
+    replies: List<ReceivedReply>,
+    sendFakeReply: (() -> Unit)? = null,
+) = Card(Modifier.fillMaxWidth()) {
     Column(Modifier.padding(16.dp)) {
         Text(
             "${sos.ruledUrgency}  ${sos.needs.joinToString(" + ") { it.name.lowercase() }}",
@@ -186,9 +240,18 @@ private fun ReportCard(row: FrameRow, sos: Sos, place: String?) = Card(Modifier.
             Text("Sent ${time(row.receivedAt)}")
             Text(row.repeatedAt?.let { "Another phone repeated it ${time(it)}" } ?: "No other phone heard repeating it yet")
         } else {
-            Text("Received ${time(row.receivedAt)}, ${sos.hops.taken} hops")
+            Text("Hops: ${sos.hops.taken}", style = MaterialTheme.typography.titleMedium)
+            Text("Received ${time(row.receivedAt)}")
+        }
+        // No responder can be enrolled until T11, so no reply can be verified yet.
+        replies.forEach {
+            Text(
+                "Unverified reply, ${it.hops} hops, key ${"%04X".format(it.ack.keyId)}. Status unchanged.",
+                color = MaterialTheme.colorScheme.error,
+            )
         }
         Text("SOS ${"%08X".format(sos.incidentId)}", style = MaterialTheme.typography.bodySmall)
+        if (sendFakeReply != null) OutlinedButton(sendFakeReply) { Text("Send fake reply") }
     }
 }
 

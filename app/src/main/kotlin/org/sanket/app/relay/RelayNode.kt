@@ -4,6 +4,7 @@ import android.content.Context
 import android.os.SystemClock
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
+import org.sanket.app.wrapRadio
 import org.sanket.core.mesh.Relay
 import org.sanket.core.mesh.RelayEvent
 import org.sanket.core.mesh.messageKey
@@ -16,7 +17,7 @@ class RelayNode(context: Context) {
     private val transport = BleTransport(context)
     private val dao = SanketDatabase.open(context).frames()
     private val store = RoomFrameStore(dao)
-    private val relay = Relay(transport, SystemClock::elapsedRealtime, Random.Default, store, ::onEvent)
+    private val relay = Relay(wrapRadio(context, transport), SystemClock::elapsedRealtime, Random.Default, store, ::onEvent)
 
     val status: StateFlow<RadioStatus> = transport.status
     val frames: Flow<List<FrameRow>> = dao.all()

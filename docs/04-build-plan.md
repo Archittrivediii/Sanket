@@ -25,8 +25,9 @@ Tasks marked **Claude Code** are coding work. Tasks marked **Team** need people 
   - Check: in a simulated line of 5 phones with 50% message loss, the SOS reaches the end and the reply returns. A phone that arrives 10 minutes late still gets the SOS.
 - [ ] **T8 (Claude Code): background relay.** Add the foreground service and Room storage, and reload the queue after a restart.
   - Check (Team): a locked phone still relays after 30 minutes.
-- [ ] **T9 (Claude Code): demo tools.** In debug builds only, add the neighbour filter, hop display and fake-reply button.
+- [x] **T9 (Claude Code): demo tools.** In debug builds only, add the neighbour filter, hop display and fake-reply button.
   - Check (Team): an SOS travels A to B to C to D, with the hop count shown.
+  - Result, 17 December: the team reported a pass with three phones in total, so the longest line was A to B to C (two hops). Three hops is tested only in the simulator.
 - [ ] **T10 (Claude Code): survivor screens.** Home, confirm and status, following `01-requirements.md`. Include the 2-second hold to send. Show only this phone's own SOS, and "Carrying N SOS for others" with no details (R13).
   - Check: a typed SOS can be sent in under 20 seconds, and the 2-second hold works with nothing typed.
 - [ ] **T11 (Claude Code): trust.** Add responder key creation, QR enrolment, the signed responder list and reply checking. A phone counts as a responder only if its own key is in the signed list (R13).
