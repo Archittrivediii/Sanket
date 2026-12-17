@@ -7,7 +7,7 @@ The first version succeeds when a typed Hinglish SOS crosses three Bluetooth hop
 | User | Situation | Needs |
 | --- | --- | --- |
 | Survivor | Frightened, perhaps injured, one hand free, low battery | Send help details in seconds and know if anyone has seen them |
-| Relay | Anyone nearby with the app | Nothing to do; the phone relays in the background |
+| Relay | Anyone nearby with the app | Nothing to do; the phone relays in the background and shows only "Carrying 1 SOS for others" |
 | Responder | In the field, choosing where to go | See the most urgent requests for their team and accept one |
 | Coordinator | Matching teams to incidents | See all incidents, spot duplicates and enrol responders beforehand |
 
@@ -26,6 +26,7 @@ The first version succeeds when a typed Hinglish SOS crosses three Bluetooth hop
 | R9 | Group possible duplicates | Matching reports are grouped, can be split, and are never deleted | Should |
 | R10 | Readiness check | One screen shows whether the phone is ready to work offline | Must |
 | R11 | Voice input | Hindi and English speech works in airplane mode | Must |
+| R13 | Private relay | Relay phones store and pass on an SOS but show only how many they carry. Only enrolled responders and coordinators see the details | Must |
 | R12 | On-device AI | The model suggests additions; rules still work without it | Must |
 
 **Left for later:** signal finder, offline maps, photos and voice notes, encryption, resource matching, more languages and iPhone.
@@ -71,7 +72,7 @@ The first version succeeds when a typed Hinglish SOS crosses three Bluetooth hop
 
 Buttons: **Update**, **I am safe**. The screen also says: “Keep Bluetooth on. Stay where you are if it is safe.”
 
-**4. Responder list**
+**4. Responder list**, only on phones in the signed responder list
 
 ```
 +------------------------------+
@@ -86,7 +87,7 @@ Buttons: **Update**, **I am safe**. The screen also says: “Keep Bluetooth on. 
 
 Reject means “my team cannot take this”. The request stays open for everyone else.
 
-**5. Coordinator board:** all incidents by urgency, possible-duplicate groups with Split, and Enrol responder.
+**5. Coordinator board**, only on the coordinator's phone**:** all incidents by urgency, possible-duplicate groups with Split, and Enrol responder.
 
 **6. Readiness check:** Bluetooth, permissions, battery exemption, speech packs, responder keys, saved position and AI model. Each shows Ready or Fix.
 

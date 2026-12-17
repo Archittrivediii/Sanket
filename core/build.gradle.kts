@@ -24,5 +24,6 @@ dependencies {
 
 tasks.test {
     useJUnitPlatform()
-    inputs.file("../docs/06-language-test-set.md") // the urgency tests read it
+    inputs.file("../docs/06-language-test-set.md") // the urgency and language tests read it
+    outputs.file(layout.buildDirectory.file("language.md")) // the language scores
 }

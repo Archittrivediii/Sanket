@@ -27,18 +27,18 @@ Tasks marked **Claude Code** are coding work. Tasks marked **Team** need people 
   - Check (Team): a locked phone still relays after 30 minutes.
 - [ ] **T9 (Claude Code): demo tools.** In debug builds only, add the neighbour filter, hop display and fake-reply button.
   - Check (Team): an SOS travels A to B to C to D, with the hop count shown.
-- [ ] **T10 (Claude Code): survivor screens.** Home, confirm and status, following `01-requirements.md`. Include the 2-second hold to send.
+- [ ] **T10 (Claude Code): survivor screens.** Home, confirm and status, following `01-requirements.md`. Include the 2-second hold to send. Show only this phone's own SOS, and "Carrying N SOS for others" with no details (R13).
   - Check: a typed SOS can be sent in under 20 seconds, and the 2-second hold works with nothing typed.
-- [ ] **T11 (Claude Code): trust.** Add responder key creation, QR enrolment, the signed responder list and reply checking.
+- [ ] **T11 (Claude Code): trust.** Add responder key creation, QR enrolment, the signed responder list and reply checking. A phone counts as a responder only if its own key is in the signed list (R13).
   - Check: enrolled, unknown, altered and replayed replies each behave as `05-test-and-demo.md` describes.
-- [ ] **T12 (Claude Code): responder list.** Role filter, urgency order, Accept and Reject.
-  - Check (Team): a typed SOS gets a verified "Acknowledged" over three hops.
+- [ ] **T12 (Claude Code): responder list.** Role filter, urgency order, Accept and Reject. Only responders and coordinators can open it (R13).
+  - Check (Team): a typed SOS gets a verified "Acknowledged" over three hops. The two relay phones never show its details, on screen or in a notification.
 
 **This is the minimum version worth submitting. Tag it `mvp` in Git and record a short backup video tonight.**
 
 ## Saturday 19: voice, AI and polish
 
-- [ ] **T13 (Claude Code): text rules.** Cover English, Hinglish and Devanagari, with number words and negation.
+- [x] **T13 (Claude Code): text rules.** Cover English, Hinglish and Devanagari, with number words and negation.
   - Check: scored on all 30 sentences, with results saved to `docs/results/language.md`. No missed Medical or Rescue.
 - [ ] **T14 (Claude Code): voice.** On-device recogniser for `hi-IN` and `en-IN`. The Hindi recogniser may return Hinglish speech in Devanagari, including English words such as "बिल्डिंग", so the rules must accept those too.
   - Check (Team): both languages work in airplane mode.
