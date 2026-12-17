@@ -164,12 +164,14 @@ class BleTransport(context: Context) : MeshTransport {
         }
     }
 
-    private fun hasPermissions() = PERMISSIONS.all {
-        context.checkSelfPermission(it) == PackageManager.PERMISSION_GRANTED
-    }
+    private fun hasPermissions() = isAllowed(context)
 
     companion object {
         val PERMISSIONS = listOf(Manifest.permission.BLUETOOTH_SCAN, Manifest.permission.BLUETOOTH_ADVERTISE)
+
+        fun isAllowed(context: Context) = PERMISSIONS.all {
+            context.checkSelfPermission(it) == PackageManager.PERMISSION_GRANTED
+        }
 
         /** Without a filter, Android stops scanning when the screen turns off. */
         private val SCAN_FILTER = ScanFilter.Builder().setManufacturerData(COMPANY_ID, byteArrayOf()).build()

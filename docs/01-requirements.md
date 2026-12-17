@@ -47,6 +47,10 @@ The first version succeeds when a typed Hinglish SOS crosses two Bluetooth hops 
 +------------------------------+
 ```
 
+The home screen also lists this phone’s own SOS messages and shows “Carrying N SOS for others”. Phones are counted only while they are passing a message on, and for five minutes after. With none heard, it shows no number, because silence does not mean that nobody is near.
+
+Holding SOS again while one is open adds Rescue to it. If it already asks for Rescue, the app opens its status and sends nothing new, so repeated holding does not flood the mesh.
+
 **2. Confirm before sending**
 
 ```
@@ -61,6 +65,8 @@ The first version succeeds when a typed Hinglish SOS crosses two Bluetooth hops 
 +------------------------------+
 ```
 
+Every need is shown as a chip to turn on or off, which is quicker than adding one through a [+] menu. Health flags are chips too. The screen says that only these choices are sent, not the typed sentence.
+
 **3. Survivor status**
 
 | Status | Exact meaning |
@@ -69,6 +75,8 @@ The first version succeeds when a typed Hinglish SOS crosses two Bluetooth hops 
 | Relayed | Another phone was heard repeating this SOS |
 | Acknowledged | A verified responder has seen it |
 | Help on the way | A verified responder accepted and set out |
+
+“Not sending now” is shown when Bluetooth is off or not allowed, and “Stopped sending” after 24 hours.
 
 Buttons: **Update**, **I am safe**. The screen also says: “Keep Bluetooth on. Stay where you are if it is safe.”
 

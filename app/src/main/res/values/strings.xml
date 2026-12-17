@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">Sanket</string>
+    <string name="back">Back</string>
+
+    <!-- Radio -->
+    <string name="radio_on">Bluetooth on</string>
+    <string name="radio_starting">Starting…</string>
+    <string name="radio_not_allowed">Not connected to nearby phones</string>
+    <string name="radio_off">Bluetooth is off</string>
+    <string name="radio_failed">Listening failed. Trying again.</string>
+    <string name="radio_unsupported">This phone has no Bluetooth, so it cannot send an SOS</string>
+    <plurals name="phones_heard">
+        <item quantity="one">%d phone heard</item>
+        <item quantity="other">%d phones heard</item>
+    </plurals>
+    <string name="allow_why">Sanket needs the Nearby devices permission to send an SOS, and to pass on other people’s.</string>
+    <string name="allow">Allow</string>
+    <string name="allow_in_settings">Allow in phone settings</string>
+    <string name="bluetooth_why">Nothing can be sent until Bluetooth is on.</string>
+    <string name="bluetooth_turn_on">Turn on Bluetooth</string>
+
+    <!-- Home -->
+    <string name="sos">SOS</string>
+    <string name="sos_hold">Hold 2 seconds to send</string>
+    <string name="sos_keep_holding">Keep holding…</string>
+    <string name="sos_button_label">SOS. Hold to send a rescue request.</string>
+    <string name="sos_hold_action">send a rescue request</string>
+    <string name="type_details">Type what happened</string>
+    <string name="call_112">If you have signal, call 112</string>
+    <string name="who_can_read">Nearby phones can read what you send, including your place and health details.</string>
+    <plurals name="carrying">
+        <item quantity="one">Carrying %d SOS for others</item>
+        <item quantity="other">Carrying %d SOS for others</item>
+    </plurals>
+    <string name="your_sos">Your SOS</string>
+    <string name="open">Open</string>
+
+    <!-- Type -->
+    <string name="type_title">What happened?</string>
+    <string name="type_hint">Example: 3 log fase hain, teesri manzil, ek ko chot lagi hai</string>
+    <string name="type_help">English, Hinglish or Hindi. You can check it before sending.</string>
+    <string name="next">Next</string>
+
+    <!-- Confirm -->
+    <string name="confirm_title">Is this right?</string>
+    <string name="confirm_update_title">Update your SOS</string>
+    <string name="confirm_help">Only what you choose here is sent, not your typed sentence.</string>
+    <string name="needs_title">Help needed</string>
+    <string name="flags_title">Anyone with</string>
+    <string name="people">People</string>
+    <string name="injured">Injured</string>
+    <string name="floor">Floor</string>
+    <string name="not_sure">Not sure</string>
+    <string name="roof">Roof</string>
+    <string name="ground">Ground</string>
+    <string name="basement">Basement %d</string>
+    <string name="fifteen_or_more">15 or more</string>
+    <string name="less">%s: less</string>
+    <string name="more">%s: more</string>
+    <string name="place">Place</string>
+    <string name="place_hint">Near Shiv Mandir</string>
+    <string name="place_shortened">Too long. Only this will be sent: %s</string>
+    <string name="send_sos">SEND SOS</string>
+    <string name="send_update">SEND UPDATE</string>
+
+    <string name="need_rescue">Rescue</string>
+    <string name="need_medical">Medical</string>
+    <string name="need_food">Food</string>
+    <string name="need_water">Water</string>
+    <string name="need_shelter">Shelter</string>
+    <string name="need_other">Other</string>
+    <string name="need_safe">I am safe</string>
+
+    <string name="flag_insulin">Needs insulin</string>
+    <string name="flag_oxygen">Needs oxygen</string>
+    <string name="flag_bleeding">Severe bleeding</string>
+    <string name="flag_pregnant">Pregnancy</string>
+    <string name="flag_infant">Baby</string>
+    <string name="flag_elderly">Elderly person</string>
+    <string name="flag_mobility">Cannot walk easily</string>
+    <string name="flag_breathing">Not breathing well or unconscious</string>
+
+    <!-- Status. The meanings must match docs/01-requirements.md. -->
+    <string name="status_sending">Sending</string>
+    <string name="status_sending_means">This phone is broadcasting your SOS. Nobody is known to have heard it yet.</string>
+    <string name="status_relayed">Relayed</string>
+    <string name="status_relayed_means">Another phone was heard repeating your SOS. No responder is known to have seen it yet.</string>
+    <string name="status_not_sending">Not sending now</string>
+    <string name="status_not_sending_means">Your SOS is saved on this phone. It will go out when Bluetooth is working.</string>
+    <string name="status_over">Stopped sending</string>
+    <string name="status_over_means">This phone stops repeating an SOS after 24 hours. Send a new one if you still need help.</string>
+    <string name="status_earlier_relayed">Another phone has your earlier version.</string>
+    <string name="status_unverified_reply">Unverified reply</string>
+    <string name="status_unverified_reply_means">A reply came from someone who is not a known responder. Do not rely on it. Your status has not changed.</string>
+    <string name="status_advice">Keep Bluetooth on. Stay where you are if it is safe.</string>
+    <string name="status_contents">What was sent</string>
+    <string name="no_needs">No need chosen</string>
+    <string name="detail">%1$s: %2$s</string>
+    <string name="update">Update</string>
+    <string name="i_am_safe">I am safe</string>
+    <string name="safe_question">Send “I am safe”?</string>
+    <string name="safe_explained">This lowers the urgency of your SOS. Responders can still see it.</string>
+    <string name="safe_send">Yes, I am safe</string>
+    <string name="cancel">Cancel</string>
+    <string name="just_now">just now</string>
+    <string name="minutes_ago">%d min ago</string>
+    <string name="hours_ago">%d h ago</string>
+    <string name="days_ago">%d d ago</string>
+</resources>

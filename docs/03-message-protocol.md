@@ -35,7 +35,7 @@ Position steps are about 1.2 m north–south and at most 2.4 m east–west.
 | 6 | Reserved | Reserved | 3 days or more |
 | 7 | Reserved | Unknown | Unknown |
 
-An incident allows revisions 0 to 7. An edit raises the revision; after 7 the app starts a new incident.
+An incident allows revisions 0 to 7. An edit raises the revision. The app keeps revision 7 for “I am safe”, so an edit after revision 6 starts a new incident. “I am safe” sends only the reports-safe need.
 
 ## Split messages: place text and acknowledgement
 

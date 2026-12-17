@@ -8,7 +8,6 @@ import android.app.PendingIntent
 import android.app.Service
 import android.content.Context
 import android.content.Intent
-import android.content.pm.PackageManager
 import android.content.pm.ServiceInfo
 import android.os.IBinder
 import android.os.PowerManager
@@ -96,10 +95,7 @@ class RelayService : Service() {
     companion object {
         /** Call from a visible screen. Does nothing until the Bluetooth permissions are granted. */
         fun start(context: Context) {
-            val allowed = BleTransport.PERMISSIONS.all {
-                context.checkSelfPermission(it) == PackageManager.PERMISSION_GRANTED
-            }
-            if (allowed) context.startForegroundService(Intent(context, RelayService::class.java))
+            if (BleTransport.isAllowed(context)) context.startForegroundService(Intent(context, RelayService::class.java))
         }
     }
 }
