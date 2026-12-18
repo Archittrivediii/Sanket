@@ -19,7 +19,12 @@ import org.sanket.app.relay.compose
 import org.sanket.app.relay.hold
 import org.sanket.app.relay.ownReports
 import org.sanket.app.trust.nowMinutes
+import org.sanket.app.relay.nextSequence
 import org.sanket.core.SosDraft
+import org.sanket.core.protocol.Ack
+import org.sanket.core.protocol.AckStatus
+import org.sanket.core.responder.Incident
+import org.sanket.core.responder.Team
 import org.sanket.core.trust.AddResult
 import org.sanket.core.trust.ListChoice
 import org.sanket.core.trust.QrText
@@ -33,6 +38,7 @@ sealed interface Screen {
     data class Confirm(val updating: Int?) : Screen
     data class Status(val incidentId: Int) : Screen
     data object Setup : Screen
+    data object Requests : Screen
     data class Scan(val purpose: ScanPurpose) : Screen
 
     /** [text] is the QR code's contents. */
@@ -47,7 +53,11 @@ enum class CodeKind { MY_CARD, LIST }
 class SetupMessage(val text: Int, val count: Int? = null, val good: Boolean = true)
 
 /** Everything this phone holds, as the survivor screens need it. Never the contents of other people's SOS. */
-class Saved(val own: List<OwnReport> = emptyList(), val others: List<FrameRow> = emptyList())
+class Saved(
+    val own: List<OwnReport> = emptyList(),
+    val others: List<FrameRow> = emptyList(),
+    val all: List<FrameRow> = emptyList(),
+)
 
 class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val app = application as SanketApp
@@ -55,7 +65,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     val trust = app.trust
 
     val saved: StateFlow<Saved> = combine(node.frames, trust.state) { rows, trusted ->
-        Saved(ownReports(rows, trusted.list, nowMinutes()), rows.filter { !it.own })
+        Saved(ownReports(rows, trusted.list, nowMinutes()), rows.filter { !it.own }, rows)
     }
         .flowOn(Dispatchers.Default)
         .stateIn(viewModelScope, SharingStarted.Eagerly, Saved())
@@ -103,6 +113,42 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         val outgoing = compose(draft, saved.value.own, updating, System.currentTimeMillis())
         app.scope.launch { node.send(outgoing.messages) }
         openStatus(outgoing.incidentId)
+    }
+
+    private val preferences = application.getSharedPreferences("responder", 0)
+
+    /** Which requests this responder looks at. A view filter only. */
+    var team by mutableStateOf(Team.entries.getOrElse(preferences.getInt("team", 0)) { Team.ALL })
+        private set
+
+    fun chooseTeam(chosen: Team) {
+        team = chosen
+        preferences.edit().putInt("team", chosen.ordinal).apply()
+    }
+
+    /** R13: only enrolled responders and coordinators may see other people's SOS details. */
+    fun maySeeRequests(): Boolean {
+        val now = nowMinutes()
+        return trust.state.value.let { it.isResponder(now) || it.isCoordinator(now) }
+    }
+
+    fun openRequests() {
+        if (maySeeRequests()) screen = Screen.Requests
+    }
+
+    /** Signs a reply to the version this phone has. Only enrolled responders can. */
+    fun reply(incident: Incident, status: AckStatus) {
+        val trusted = trust.state.value
+        val card = trusted.myCard ?: return
+        if (!trusted.isResponder(nowMinutes())) return
+        val seed = trust.mySeed() ?: return
+        val sequence = nextSequence(saved.value.all, card.keyId)
+        if (sequence > 0xFFFF) return
+        val ack = Ack.sign(seed, incident.sos.incidentId, incident.sos.revision, status, sequence, nowMinutes())
+        app.scope.launch {
+            node.send(ack.toPieces())
+            if (status == AckStatus.RESOLVED) node.resolved(ack)
+        }
     }
 
     var setupMessage by mutableStateOf<SetupMessage?>(null)

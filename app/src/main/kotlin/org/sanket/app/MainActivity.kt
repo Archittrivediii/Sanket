@@ -15,6 +15,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts.RequestMultiplePermissions
 import androidx.activity.viewModels
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -24,12 +25,14 @@ import androidx.compose.runtime.setValue
 import kotlinx.coroutines.delay
 import org.sanket.app.relay.RelayService
 import org.sanket.app.relay.carrying
+import org.sanket.app.relay.requests
 import org.sanket.app.trust.nowMinutes
 import org.sanket.app.ui.CodeScreen
 import org.sanket.app.ui.ConfirmScreen
 import org.sanket.app.ui.HomeScreen
 import org.sanket.app.ui.Radio
 import org.sanket.app.ui.RadioNotice
+import org.sanket.app.ui.RequestsScreen
 import org.sanket.app.ui.SanketTheme
 import org.sanket.app.ui.ScanScreen
 import org.sanket.app.ui.SetupScreen
@@ -79,6 +82,12 @@ class MainActivity : ComponentActivity() {
                 delay(5_000)
             }
         }
+        val minutes = remember(now) { nowMinutes() }
+        val maySee = trust.isResponder(minutes) || trust.isCoordinator(minutes)
+        // R13: worked out only on phones allowed to see other people's SOS details.
+        val requests = remember(saved, trust, maySee) {
+            if (maySee) requests(saved.all, trust.list, minutes, trust.myCard?.keyId) else emptyList()
+        }
         val radio = Radio(status, allowed)
         val notice = @Composable { RadioNotice(radio, mustUseSettings, ::allow, ::openBluetoothSettings) }
 
@@ -99,6 +108,8 @@ class MainActivity : ComponentActivity() {
                 onOpen = { model.openStatus(it.sos.incidentId) },
                 onCall = ::dial112,
                 onSetup = model::openSetup,
+                openRequests = if (maySee) requests.count { !it.isResolved } else null,
+                onRequests = model::openRequests,
             )
             Screen.Type -> TypeScreen(model.typed, { model.typed = it }, model::confirmTyped, model::back)
             is Screen.Confirm -> ConfirmScreen(
@@ -120,9 +131,22 @@ class MainActivity : ComponentActivity() {
                 onSafe = { model.sendSafe(screen.incidentId) },
                 onBack = model::back,
             )
+            Screen.Requests -> if (maySee) {
+                RequestsScreen(
+                    requests = requests,
+                    team = model.team,
+                    canReply = trust.isResponder(minutes),
+                    now = now,
+                    onTeam = model::chooseTeam,
+                    onReply = model::reply,
+                    onBack = model::back,
+                )
+            } else {
+                LaunchedEffect(Unit) { model.back() } // the list expired or was replaced while open
+            }
             Screen.Setup -> SetupScreen(
                 trust = trust,
-                now = remember(now) { nowMinutes() },
+                now = minutes,
                 message = model.setupMessage,
                 onScan = model::scan,
                 onShowMyCard = model::showMyCard,

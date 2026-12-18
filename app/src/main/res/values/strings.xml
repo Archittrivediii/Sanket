@@ -173,4 +173,47 @@
     <string name="code_my_card_explain">Show this to your coordinator. It holds your name and public key only; your private key never leaves this phone.</string>
     <string name="code_list">Signed responder list</string>
     <string name="code_list_explain">Every phone, survivors and relays too, scans this to check replies. It was signed just now.</string>
+
+    <!-- Responder list: only on responder and coordinator phones -->
+    <plurals name="open_requests">
+        <item quantity="one">Responder list: %1$d open</item>
+        <item quantity="other">Responder list: %1$d open</item>
+    </plurals>
+    <plurals name="open_count">
+        <item quantity="one">%1$d open</item>
+        <item quantity="other">%1$d open</item>
+    </plurals>
+    <string name="team_all">All requests</string>
+    <string name="team_rescue">Rescue team</string>
+    <string name="team_medical">Medical team</string>
+    <string name="team_water">Water team</string>
+    <string name="team_food">Food team</string>
+    <string name="team_shelter">Shelter team</string>
+    <string name="urgency_critical">Critical</string>
+    <string name="urgency_high">High</string>
+    <string name="urgency_moderate">Moderate</string>
+    <string name="urgency_low">Low</string>
+    <string name="request_people">%1$s people, %2$s injured, floor %3$s</string>
+    <plurals name="hops">
+        <item quantity="one">%1$d hop</item>
+        <item quantity="other">%1$d hops</item>
+    </plurals>
+    <string name="request_conflicting">Another version with different details uses this ID. Either could be false: check before going.</string>
+    <string name="request_updated">Updated since you replied. Reply again so they know you saw the new version.</string>
+    <string name="requests_none">No SOS heard yet.</string>
+    <string name="requests_cannot_reply">This phone is a coordinator but not a responder, so it cannot reply. Add this phone as a responder in Setup.</string>
+    <plurals name="requests_hidden">
+        <item quantity="one">%1$d more for other teams: show all</item>
+        <item quantity="other">%1$d more for other teams: show all</item>
+    </plurals>
+    <string name="me_seen">You have seen it</string>
+    <string name="me_accepted">You accepted it</string>
+    <string name="me_on_the_way">You are on the way</string>
+    <string name="me_resolved">You marked it resolved</string>
+    <string name="me_cannot_take">You said your team cannot take it</string>
+    <string name="said_cannot_take">%1$s cannot take it</string>
+    <string name="accept">Accept</string>
+    <string name="reject">Reject</string>
+    <string name="on_the_way">On the way</string>
+    <string name="resolved">Resolved</string>
 </resources>

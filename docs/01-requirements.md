@@ -95,6 +95,8 @@ Buttons: **Update**, **I am safe**. The screen also says: “Keep Bluetooth on. 
 
 Reject means “my team cannot take this”. The request stays open for everyone else.
 
+The responder picks their team on the phone (All, Rescue, Medical, Water, Food or Shelter). It only filters the view and says how many requests it is hiding. Medical includes anyone injured and the health flags. After Accept come **On the way** and **Resolved**. Resolved requests move to the end but stay listed. A request whose ID was used by different contents is marked as conflicting, and the first version heard is shown.
+
 **5. Coordinator board**, only on the coordinator's phone**:** all incidents by urgency, possible-duplicate groups with Split, and Enrol responder.
 
 **6. Readiness check:** Bluetooth, permissions, battery exemption, speech packs, responder keys, saved position and AI model. Each shows Ready or Fix.

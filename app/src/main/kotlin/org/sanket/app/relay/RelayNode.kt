@@ -14,6 +14,7 @@ import org.sanket.core.mesh.MeshTransport
 import org.sanket.core.mesh.Relay
 import org.sanket.core.mesh.RelayEvent
 import org.sanket.core.mesh.messageKey
+import org.sanket.core.protocol.Ack
 import org.sanket.core.protocol.AckStatus
 import org.sanket.core.protocol.Frame
 import org.sanket.core.trust.ReplyChecker
@@ -49,6 +50,9 @@ class RelayNode(context: Context, private val trust: TrustStore) {
 
     /** Returns once the messages are queued and saved. The relay service must be running to send them. */
     suspend fun send(messages: List<ByteArray>) = relay.send(messages)
+
+    /** For this phone's own verified "Resolved" reply. */
+    fun resolved(ack: Ack) = relay.resolved(ack)
 
     internal suspend fun run() {
         transport.start()

@@ -59,8 +59,13 @@ fun HomeScreen(
     onOpen: (OwnReport) -> Unit,
     onCall: () -> Unit,
     onSetup: () -> Unit,
+    openRequests: Int?,
+    onRequests: () -> Unit,
 ) = Page(
     bottom = {
+        if (openRequests != null) {
+            NextButton(pluralStringResource(R.plurals.open_requests, openRequests, openRequests), onRequests)
+        }
         OtherButton(stringResource(R.string.type_details), onClick = onType)
         OtherButton(stringResource(R.string.call_112), onClick = onCall)
     },
