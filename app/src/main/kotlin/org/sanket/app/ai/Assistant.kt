@@ -29,7 +29,7 @@ import java.io.File
 import java.io.IOException
 
 /** Everything the model gets: from opening the confirm screen to having suggestions. */
-private const val LIMIT_MS = 5_000L
+private const val LIMIT_MS = 8_000L
 
 enum class AiState { NOT_IN_APP, OFF, NOT_LOADED, PREPARING, READY, FAILED }
 

@@ -44,7 +44,7 @@ Tasks marked **Claude Code** are coding work. Tasks marked **Team** need people 
   - Check: scored on all 30 sentences, with results saved to `docs/results/language.md`. No missed Medical or Rescue.
 - [ ] **T14 (Claude Code): voice.** On-device recogniser for `hi-IN` and `en-IN`. The Hindi recogniser may return Hinglish speech in Devanagari, including English words such as "बिल्डिंग", so the rules must accept those too.
   - Check (Team): both languages work in airplane mode.
-- [ ] **T15 (Claude Code): on-device AI.** LiteRT-LM with Gemma 3 1B, packed inside the APK so every phone that installs the app has it (team decision, 18 December), with a 5-second limit and strict JSON checking. The model file goes in `models/`, which is never committed.
+- [ ] **T15 (Claude Code): on-device AI.** LiteRT-LM with Gemma 3 1B, packed inside the APK so every phone that installs the app has it (team decision, 18 December), with an 8-second limit (raised from 5 by team decision, 18 December) and strict JSON checking. The model file goes in `models/`, which is never committed.
   - Check (Team): suggestions appear as marked chips, and turning the model off changes nothing else. Record time and memory.
 - [ ] **T16 (Claude Code): place and last position.** Send place text and the last known position with its age.
   - Check: both reach the responder; an SOS still sends with neither.
