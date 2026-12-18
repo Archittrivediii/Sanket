@@ -26,7 +26,6 @@
     <string name="sos_keep_holding">Keep holding…</string>
     <string name="sos_button_label">SOS. Hold to send a rescue request.</string>
     <string name="sos_hold_action">send a rescue request</string>
-    <string name="type_details">Type what happened</string>
     <string name="call_112">If you have signal, call 112</string>
     <string name="who_can_read">Nearby phones can read what you send, including your place and health details.</string>
     <plurals name="carrying">
