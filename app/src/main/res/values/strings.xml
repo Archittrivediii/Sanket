@@ -261,4 +261,39 @@
     <string name="ai_last_run">Last run: %1$.1f seconds, app memory %2$d MB.</string>
     <string name="ai_last_run_dropped">Last run: %1$.1f seconds, app memory %2$d MB. Its answer was not in the right format, so it was dropped.</string>
     <string name="ai_terms">Gemma is provided under and subject to the Gemma Terms of Use found at ai.google.dev/gemma/terms.</string>
+
+    <!-- Position -->
+    <string name="position_line">Your position from %1$s (%2$s) is sent with this SOS.</string>
+    <string name="position_none">No position saved yet, so none is sent. Your place description still goes.</string>
+    <string name="position_not_allowed">Location is not allowed, so no position is sent. Your place description still goes.</string>
+    <string name="allow_location">Allow location</string>
+    <string name="about_metres">accurate to about %d m</string>
+    <string name="position_none_sent">No position sent</string>
+    <string name="position_sent">Position %1$s, %2$s when sent, %3$s</string>
+    <string name="position_distance_m">About %1$d m %2$s of you</string>
+    <string name="position_distance_km">About %1$.1f km %2$s of you</string>
+    <string name="open_map">Open in map</string>
+    <string name="age_5_min">under 5 min old</string>
+    <string name="age_30_min">under 30 min old</string>
+    <string name="age_2_h">under 2 hours old</string>
+    <string name="age_6_h">under 6 hours old</string>
+    <string name="age_24_h">under a day old</string>
+    <string name="age_3_days">under 3 days old</string>
+    <string name="age_older">3 days old or more</string>
+    <string name="age_unknown">age unknown</string>
+    <string name="accuracy_10_m">within 10 m</string>
+    <string name="accuracy_30_m">within 30 m</string>
+    <string name="accuracy_100_m">within 100 m</string>
+    <string name="accuracy_500_m">within 500 m</string>
+    <string name="accuracy_2_km">within 2 km</string>
+    <string name="accuracy_over_2_km">rough, over 2 km</string>
+    <string name="accuracy_unknown">accuracy unknown</string>
+    <string name="dir_n">north</string>
+    <string name="dir_ne">north-east</string>
+    <string name="dir_e">east</string>
+    <string name="dir_se">south-east</string>
+    <string name="dir_s">south</string>
+    <string name="dir_sw">south-west</string>
+    <string name="dir_w">west</string>
+    <string name="dir_nw">north-west</string>
 </resources>

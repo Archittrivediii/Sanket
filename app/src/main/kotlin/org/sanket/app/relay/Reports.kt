@@ -3,6 +3,7 @@ package org.sanket.app.relay
 import org.sanket.core.SosDraft
 import org.sanket.core.protocol.Ack
 import org.sanket.core.protocol.Frame
+import org.sanket.core.protocol.Location
 import org.sanket.core.protocol.Need
 import org.sanket.core.protocol.Piece
 import org.sanket.core.protocol.PieceType
@@ -117,18 +118,25 @@ class Outgoing(val incidentId: Int, val messages: List<ByteArray>)
  * Turns [draft] into messages. With [updating], it becomes the next version of that SOS. The last
  * version is kept for "I am safe", so a further edit after that starts a new SOS.
  */
-fun compose(draft: SosDraft, own: List<OwnReport>, updating: Int?, now: Long, random: Random = Random): Outgoing {
+fun compose(
+    draft: SosDraft,
+    own: List<OwnReport>,
+    updating: Int?,
+    now: Long,
+    random: Random = Random,
+    location: Location? = null,
+): Outgoing {
     val lastEdit = if (draft == SosDraft.SAFE) LAST_REVISION else LAST_REVISION - 1
     val previous = own.find { it.sos.incidentId == updating }?.sos?.takeIf { it.revision < lastEdit }
     if (previous != null) {
         return Outgoing(
             previous.incidentId,
-            draft.messages(previous.incidentId, previous.senderTag, previous.revision + 1, previous.createdMinutes),
+            draft.messages(previous.incidentId, previous.senderTag, previous.revision + 1, previous.createdMinutes, location),
         )
     }
     val id = random.nextInt()
     val tag = own.firstOrNull()?.takeIf { !it.isOver(now) }?.sos?.senderTag ?: random.nextInt(0x10000)
-    return Outgoing(id, draft.messages(id, tag, revision = 0, minutesSinceEpoch(Instant.ofEpochMilli(now))))
+    return Outgoing(id, draft.messages(id, tag, revision = 0, minutesSinceEpoch(Instant.ofEpochMilli(now)), location))
 }
 
 /** What holding the SOS button should do. A null [draft] means that the same request is already being sent. */

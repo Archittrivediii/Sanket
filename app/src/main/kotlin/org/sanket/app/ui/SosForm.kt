@@ -25,12 +25,15 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import org.sanket.app.R
+import androidx.compose.material3.TextButton
+import org.sanket.core.Fix
 import org.sanket.core.SosDraft
 import org.sanket.core.ai.Suggestions
 import org.sanket.core.protocol.Flag
 import org.sanket.core.protocol.Need
 import org.sanket.core.protocol.PlaceText
 import org.sanket.core.protocol.Sos
+import kotlin.math.roundToInt
 
 @Composable
 fun TypeScreen(text: String, onText: (String) -> Unit, onNext: () -> Unit, onBack: () -> Unit) = Page(
@@ -58,6 +61,9 @@ fun ConfirmScreen(
     onChange: (SosDraft) -> Unit,
     onSend: () -> Unit,
     onBack: () -> Unit,
+    position: Fix? = null,
+    locationAllowed: Boolean = true,
+    onAllowLocation: () -> Unit = {},
     suggestions: Suggestions = Suggestions(),
     thinking: Boolean = false,
     onAccept: ((Suggestions, SosDraft) -> SosDraft) -> Unit = {},
@@ -118,6 +124,7 @@ fun ConfirmScreen(
         maxLines = 3,
         colors = fieldColors(),
     )
+    PositionLine(position, locationAllowed, onAllowLocation)
 
     Section(stringResource(R.string.flags_title))
     Chips(Flag.entries, draft.flags, Flag::label) { onChange(draft.copy(flags = it)) }
@@ -168,6 +175,28 @@ private fun fieldColors() = MaterialTheme.colorScheme.let {
 
 @Composable
 internal fun count(people: Int) = if (people >= 15) stringResource(R.string.fifteen_or_more) else people.toString()
+
+/** What position goes with the SOS. It is never needed to send. */
+@Composable
+private fun PositionLine(position: Fix?, allowed: Boolean, onAllow: () -> Unit) {
+    val now = System.currentTimeMillis()
+    val sent = position?.location(now)
+    when {
+        sent != null -> Text(
+            stringResource(
+                R.string.position_line,
+                ago(position.timeMillis.coerceAtMost(now), now),
+                position.accuracyMetres?.let { stringResource(R.string.about_metres, it.roundToInt()) }
+                    ?: stringResource(R.string.accuracy_unknown),
+            ),
+        )
+        allowed -> Quiet(stringResource(R.string.position_none))
+        else -> {
+            Quiet(stringResource(R.string.position_not_allowed))
+            TextButton(onClick = onAllow) { Text(stringResource(R.string.allow_location)) }
+        }
+    }
+}
 
 /** AI suggestions, marked as such. Each is added only when tapped, and none can remove anything. */
 @Composable

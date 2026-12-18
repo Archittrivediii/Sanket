@@ -23,6 +23,7 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import kotlinx.coroutines.delay
+import org.sanket.app.location.LastPosition
 import org.sanket.app.relay.RelayService
 import org.sanket.app.relay.carrying
 import org.sanket.app.relay.requests
@@ -65,6 +66,7 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         startRelay()
+        model.position.refresh()
     }
 
     private fun startRelay() {
@@ -92,6 +94,8 @@ class MainActivity : ComponentActivity() {
         val radio = Radio(status, allowed)
         val notice = @Composable { RadioNotice(radio, mustUseSettings, ::allow, ::openBluetoothSettings) }
 
+        val position by model.position.fix.collectAsState()
+        LaunchedEffect(model.screen) { locationAllowed = model.position.isAllowed }
         BackHandler(enabled = model.screen != Screen.Home) { model.back() }
         when (val screen = model.screen) {
             Screen.Home -> HomeScreen(
@@ -130,6 +134,9 @@ class MainActivity : ComponentActivity() {
                     if (!radio.allowed) allow()
                 },
                 onBack = model::back,
+                position = position,
+                locationAllowed = locationAllowed,
+                onAllowLocation = ::allowLocation,
                 suggestions = model.suggestions,
                 thinking = model.thinking,
                 onAccept = model::acceptSuggestion,
@@ -152,6 +159,8 @@ class MainActivity : ComponentActivity() {
                     onTeam = model::chooseTeam,
                     onReply = model::reply,
                     onBack = model::back,
+                    myPosition = position,
+                    onMap = ::openMap,
                 )
             } else {
                 LaunchedEffect(Unit) { model.back() } // the list expired or was replaced while open
@@ -179,8 +188,30 @@ class MainActivity : ComponentActivity() {
         }
         val notifications =
             if (Build.VERSION.SDK_INT >= 33) listOf(Manifest.permission.POST_NOTIFICATIONS) else emptyList()
-        ask.launch((BleTransport.PERMISSIONS + notifications).toTypedArray())
+        ask.launch((BleTransport.PERMISSIONS + LastPosition.PERMISSIONS + notifications).toTypedArray())
     }
+
+    /** Location is never needed to send; this only lets the SOS carry a position. */
+    private val askLocation = registerForActivityResult(RequestMultiplePermissions()) { answers ->
+        model.position.refresh()
+        locationAllowed = model.position.isAllowed
+        // As for Bluetooth: once Android stops showing the question, only its settings screen is left.
+        locationNeedsSettings = !locationAllowed &&
+            LastPosition.PERMISSIONS.all { answers[it] == false && !shouldShowRequestPermissionRationale(it) }
+    }
+    private var locationAllowed by mutableStateOf(false)
+    private var locationNeedsSettings = false
+
+    private fun allowLocation() {
+        if (locationNeedsSettings) {
+            open(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null)))
+            return
+        }
+        askLocation.launch(LastPosition.PERMISSIONS.toTypedArray())
+    }
+
+    private fun openMap(latitude: Double, longitude: Double) =
+        open(Intent(Intent.ACTION_VIEW, Uri.parse("geo:$latitude,$longitude?q=$latitude,$longitude(SOS)")))
 
     private fun openBluetoothSettings() = open(Intent(Settings.ACTION_BLUETOOTH_SETTINGS))
 

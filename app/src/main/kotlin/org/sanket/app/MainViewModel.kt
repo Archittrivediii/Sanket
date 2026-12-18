@@ -95,6 +95,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     fun startSpeaking() {
         assistant.warmUp()
+        position.refresh()
         draft = SosDraft()
         understood = null
         screen = Screen.Speak
@@ -108,6 +109,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     fun startTyping() {
         assistant.warmUp()
+        position.refresh()
         typed = ""
         draft = SosDraft()
         understood = null
@@ -125,6 +127,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     val assistant = app.assistant
+    val position = app.position
 
     /** Additions the model suggests. The person must tap each one; nothing is added on its own. */
     var suggestions by mutableStateOf(Suggestions())
@@ -177,11 +180,15 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun sendHeld() {
         val held = hold(saved.value.own, System.currentTimeMillis())
         if (held.draft != null) send(held.draft, held.updating) else held.updating?.let(::openStatus)
+        position.refresh() // for any later update; this SOS has already gone with what was saved
     }
 
     /** Works with Bluetooth off or not allowed: the SOS is saved and goes out once the radio can send. */
     private fun send(draft: SosDraft, updating: Int?) {
-        val outgoing = compose(draft, saved.value.own, updating, System.currentTimeMillis())
+        val now = System.currentTimeMillis()
+        // Whatever position is saved now. The SOS never waits for GPS.
+        val location = position.fix.value?.location(now)
+        val outgoing = compose(draft, saved.value.own, updating, now, location = location)
         app.scope.launch { node.send(outgoing.messages) }
         leaveSosScreens()
         openStatus(outgoing.incidentId)

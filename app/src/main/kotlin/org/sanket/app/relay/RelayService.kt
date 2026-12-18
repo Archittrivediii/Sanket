@@ -41,6 +41,8 @@ class RelayService : Service() {
         // The repeat timers stop when the processor sleeps.
         wakeLock = getSystemService(PowerManager::class.java)
             .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "sanket:relay")
+        // Keeps the saved position fresh from fixes other apps take, so that it is ready for an SOS.
+        (application as SanketApp).position.refresh()
     }
 
     @SuppressLint("WakelockTimeout") // held for as long as the visible notification is

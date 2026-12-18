@@ -24,6 +24,8 @@ Numbers are big-endian. Bits are counted from 0, the lowest.
 
 Position steps are about 1.2 m north–south and at most 2.4 m east–west.
 
+The age is how old the position was when this revision was made, not when the incident was created. A fix under 5 minutes old is sent as a live fix; anything older as last known. A fix more than 5 minutes in the future (a wrong clock) has an unknown age. A position of exactly 0, 0 is never sent, because that is what a broken GPS reports.
+
 | Code | Location source | Accuracy | Age |
 | --- | --- | --- | --- |
 | 0 | None; ignore bytes 13–19 | up to 10 m | under 5 min |

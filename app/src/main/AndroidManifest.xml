@@ -4,6 +4,9 @@
 
     <!-- Added by a camera library. Sanket makes no internet calls, so it is removed. -->
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" tools:node="remove" />
+    <!-- Only to put this phone's position in its own SOS. It is read on the phone, with no internet. -->
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <!-- Only to read enrolment QR codes. -->
     <uses-permission android:name="android.permission.CAMERA" />
     <!-- Only for speaking an SOS. Recognition runs on the phone; no audio leaves it. -->

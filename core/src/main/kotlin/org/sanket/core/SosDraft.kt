@@ -2,6 +2,7 @@ package org.sanket.core
 
 import org.sanket.core.language.TextRules
 import org.sanket.core.protocol.Flag
+import org.sanket.core.protocol.Location
 import org.sanket.core.protocol.Need
 import org.sanket.core.protocol.PlaceText
 import org.sanket.core.protocol.Sos
@@ -29,8 +30,17 @@ data class SosDraft(
         return copy(injured = hurt, affected = affected?.coerceAtLeast(hurt))
     }
 
-    /** The SOS first, then any place text. Anything that does not fit is shortened, never refused. */
-    fun messages(incidentId: Int, senderTag: Int, revision: Int, createdMinutes: Int): List<ByteArray> {
+    /**
+     * The SOS first, then any place text. Anything that does not fit is shortened, never refused.
+     * [location] is the phone's position, if it has one; the SOS never waits for it.
+     */
+    fun messages(
+        incidentId: Int,
+        senderTag: Int,
+        revision: Int,
+        createdMinutes: Int,
+        location: Location? = null,
+    ): List<ByteArray> {
         val placeText = PlaceText.limited(revision, place)
         val sos = Sos(
             incidentId = incidentId,
@@ -43,6 +53,7 @@ data class SosDraft(
             urgency = urgencyOf(needs, flags, injured),
             revision = revision,
             floor = floor,
+            location = location,
             createdMinutes = createdMinutes,
         )
         return listOf(sos.encode()) + placeText?.toPieces(incidentId).orEmpty()
