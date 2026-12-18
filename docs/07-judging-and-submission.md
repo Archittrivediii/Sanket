@@ -14,11 +14,16 @@ Ties go to the higher technical score.
 
 ## Submission checklist
 
-- [ ] Ask the mentor for the exact deadline, video length, deck format and whether an APK is wanted
-- [ ] Project repository, open to the judges
+The organisers ask for four things (confirmed by the team on 18 December 2026):
+
+- [ ] Prototype: the working app (release APK) and the project repository, open to the judges
 - [ ] Demo video
+- [ ] Prototype video
 - [ ] Pitch deck
-- [ ] Release APK, if accepted
+
+Also:
+
+- [ ] Ask the mentor for the exact deadline, each video's length and the deck format
 - [ ] `THIRD_PARTY.md`, crediting open-source libraries and models
 
 Rules: teams of up to 3; any Android phone for this round; original work made during the event; public AI tools allowed.

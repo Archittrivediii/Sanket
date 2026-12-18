@@ -36,7 +36,7 @@ Tasks marked **Claude Code** are coding work. Tasks marked **Team** need people 
 - [ ] **T12 (Claude Code): responder list.** Role filter, urgency order, Accept and Reject. Only responders and coordinators can open it (R13).
   - Check (Team): with three phones, a typed SOS gets a verified "Acknowledged" over two hops. The relay phone never shows its details, on screen or in a notification.
 
-**This is the minimum version worth submitting. Tag it `mvp` in Git and record a short backup video tonight.**
+**This is the first working prototype: the full loop from survivor to responder and back. No tag or video is needed yet; the videos are made in T19 and T23.**
 
 ## Saturday 19: voice, AI and polish
 
@@ -91,4 +91,4 @@ Never cut the signature check, store and carry, the honest status wording or the
 | A phone cannot broadcast | T2 | Use it as a receiver only, or replace it |
 | No offline Hindi speech pack | T14 | Vosk, or typed input |
 | AI is slow or runs out of memory | T15 | Rules only |
-| Late submission | Saturday night without an `mvp` video | Stop building and submit what works |
+| Late submission | Saturday night without a working prototype on phones | Stop building, film what works and submit |
