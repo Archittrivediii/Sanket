@@ -93,9 +93,7 @@ class Assistant(private val context: Context, private val scope: CoroutineScope)
     }
 
     private suspend fun ask(ready: Engine, text: String, start: Long): AiReply? = withContext(Dispatchers.IO) {
-        val conversation = ready.createConversation(
-            ConversationConfig(samplerConfig = SamplerConfig(topK = 1, topP = 1.0, temperature = 0.1, seed = 0)),
-        )
+        val conversation = ready.createConversation(config())
         val answer = async {
             try {
                 conversation.sendMessage(Prompt.build(text)).contents.contents
@@ -120,10 +118,16 @@ class Assistant(private val context: Context, private val scope: CoroutineScope)
     private suspend fun load() = mutex.withLock {
         if (engine != null) return@withLock
         _state.value = AiState.PREPARING
+        val start = SystemClock.elapsedRealtime()
         try {
             val file = copyOut()
             engine = Engine(EngineConfig(modelPath = file.path, backend = Backend.CPU(), cacheDir = context.cacheDir.path))
                 .also { it.initialize() }
+            Log.i("Sanket", "AI model loaded in ${SystemClock.elapsedRealtime() - start} ms")
+            // The first question after loading is slow. Ask a tiny one now, while the person is still
+            // typing or speaking, so that their real question gets a quick answer.
+            engine?.createConversation(config(maxTokens = 4))?.use { it.sendMessage("Hi") }
+            Log.i("Sanket", "AI model warmed up in ${SystemClock.elapsedRealtime() - start} ms")
             _state.value = AiState.READY
         } catch (e: Exception) {
             Log.e("Sanket", "Could not load the AI model", e)
@@ -145,9 +149,16 @@ class Assistant(private val context: Context, private val scope: CoroutineScope)
         return target
     }
 
+    /** Near-greedy, and short: the JSON needs about 60 tokens. */
+    private fun config(maxTokens: Int = 120) = ConversationConfig(
+        samplerConfig = SamplerConfig(topK = 1, topP = 1.0, temperature = 0.1, seed = 0),
+        maxOutputToken = maxTokens,
+    )
+
     private fun record(start: Long, valid: Boolean) {
         val memory = Debug.MemoryInfo().also(Debug::getMemoryInfo).totalPss / 1024
         _lastRun.value = AiRun(SystemClock.elapsedRealtime() - start, memory, valid)
+        Log.i("Sanket", "AI run: ${_lastRun.value}")
     }
 
     private fun initialState() = when {

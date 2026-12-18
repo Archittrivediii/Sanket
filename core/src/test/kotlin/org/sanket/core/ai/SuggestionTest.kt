@@ -36,20 +36,45 @@ class SuggestionTest {
         val bad = listOf(
             "",
             "Sure! Here is the JSON: $example",
-            """{"needs":["rescue"]}""", // keys missing
+            "{}",
             example.dropLast(1) + ""","urgency":"critical"}""", // AI may never set urgency
-            example.replace("\"rescue\"", "\"helicopter\""), // unknown need
-            example.replace("\"rescue\"", "\"safe\""), // the AI may not report someone safe
+            example.replace("\"rescue\"", "2"), // not a name at all
             example.replace("\"affected\":3", "\"affected\":\"3\""), // wrong type
             example.replace("\"affected\":3", "\"affected\":-1"),
             example.replace("\"injured\":1", "\"injured\":500"),
             example.replace("\"floor\":3", "\"floor\":3.5"),
-            example.replace("\"flags\":[]", "\"flags\":[\"cancer\"]"),
             example.replace("\"place\":null", "\"place\":\"${"x".repeat(200)}\""),
             "$example $example",
             """{"needs":["rescue","medical"],"affected":3,"injured":1,"flags":[],"floor":3,"place":null,}""",
         )
         bad.forEach { assertNull(AiReply.parse(it), it) }
+    }
+
+    @Test
+    fun `a place that is the whole message copied back is not suggested`() {
+        val text = "papa ko insulin chahiye do din se nahi mili"
+        val copied = AiReply(emptySet(), null, 0, emptySet(), null, text)
+        assertNull(Suggestions.from(SosDraft(), copied, text).place)
+        val real = copied.copy(place = "school ke paas")
+        assertEquals("school ke paas", Suggestions.from(SosDraft(), real, "nani ko saans nahi aa rahi, hum school ke paas hain").place)
+    }
+
+    @Test
+    fun `a missing key means nothing to suggest`() {
+        val ai = AiReply.parse("""{"needs":["food"],"affected":12,"flags":[],"floor":null}""")!!
+        assertEquals(setOf(Need.FOOD), ai.needs)
+        assertEquals(0, ai.injured)
+        assertNull(ai.place)
+    }
+
+    @Test
+    fun `unknown names in a list are skipped, and safe is never taken from the AI`() {
+        val ai = AiReply.parse(
+            example.replace("\"rescue\",\"medical\"", "\"safe\",\"helicopter\",\"Medical\"")
+                .replace("\"flags\":[]", "\"flags\":[\"water\",\"broken\",\"elderly\"]"),
+        )!!
+        assertEquals(setOf(Need.MEDICAL), ai.needs)
+        assertEquals(setOf(Flag.ELDERLY), ai.flags)
     }
 
     @Test
@@ -68,7 +93,7 @@ class SuggestionTest {
         assertEquals(setOf(Flag.INSULIN), suggested.flags)
         assertNull(suggested.affected)
         assertEquals(2, suggested.injured)
-        assertEquals(2, suggested.floor)
+        assertNull(suggested.floor) // never suggested: the model makes floors up
         assertEquals("Near the school", suggested.place)
     }
 

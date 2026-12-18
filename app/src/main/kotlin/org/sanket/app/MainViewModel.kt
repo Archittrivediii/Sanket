@@ -140,7 +140,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             thinking = true
             try {
                 // The rules have already filled the form, so a slow, missing or broken model changes nothing.
-                assistant.suggest(text)?.let { suggestions = Suggestions.from(rules, it) }
+                assistant.suggest(text)?.let { suggestions = Suggestions.from(rules, it, text) }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {

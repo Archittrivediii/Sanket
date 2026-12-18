@@ -36,22 +36,31 @@ data class AiReply(
         fun parse(text: String): AiReply? {
             val body = text.trim().removePrefix("```json").removePrefix("```").removeSuffix("```").trim()
             val json = StrictJson(body).readObject() ?: return null
-            if (json.keys != KEYS) return null
-            val needs = (json["needs"] as? List<*>)?.map { NEED_NAMES[it as? String] ?: return null } ?: return null
-            val flags = (json["flags"] as? List<*>)?.map { FLAG_NAMES[it as? String] ?: return null } ?: return null
+            // Extra keys (such as "urgency") make it fail. A missing key only means "nothing to suggest".
+            if (json.isEmpty() || !KEYS.containsAll(json.keys)) return null
+            // The shape must be exact. A list entry that is a string but not a known name is skipped,
+            // because small models often put a right word in the wrong list; nothing unknown is ever used.
+            val needs = names(json["needs"] ?: emptyList<Any>(), NEED_NAMES) ?: return null
+            val flags = names(json["flags"] ?: emptyList<Any>(), FLAG_NAMES) ?: return null
             val affected = json["affected"].let { if (it == null) null else (it as? Long ?: return null) }
-            val injured = json["injured"] as? Long ?: return null
+            val injured = json["injured"].let { if (it == null) 0L else (it as? Long ?: return null) }
             val floor = json["floor"].let { if (it == null) null else (it as? Long ?: return null) }
             val place = json["place"].let { if (it == null) null else (it as? String ?: return null) }
             if (affected != null && affected !in 0..MOST_PEOPLE) return null
             if (injured !in 0..MOST_PEOPLE || (floor != null && floor !in -9..126)) return null
             if (place != null && place.toByteArray().size > MAX_PLACE_BYTES) return null
             return AiReply(
-                needs.toSet(), affected?.toInt()?.takeIf { it > 0 }, injured.toInt(), flags.toSet(),
+                needs, affected?.toInt()?.takeIf { it > 0 }, injured.toInt(), flags,
                 floor?.toInt(), place?.trim()?.ifEmpty { null },
             )
         }
     }
+}
+
+private fun <T> names(value: Any?, known: Map<String, T>): Set<T>? {
+    val list = value as? List<*> ?: return null
+    if (list.any { it !is String }) return null
+    return list.mapNotNull { known[(it as String).trim().lowercase()] }.toSet()
 }
 
 /** Additions the person may tap to accept. Empty fields mean "nothing to suggest". */
@@ -76,13 +85,14 @@ data class Suggestions(
 
     companion object {
         /** Keeps only what [rules] did not already find. A number the rules found is never replaced. */
-        fun from(rules: SosDraft, ai: AiReply) = Suggestions(
+        fun from(rules: SosDraft, ai: AiReply, text: String = "") = Suggestions(
             needs = ai.needs - rules.needs,
             flags = ai.flags - rules.flags,
             affected = ai.affected.takeIf { rules.affected == null },
             injured = ai.injured.takeIf { rules.injured == 0 && it > 0 },
-            floor = ai.floor.takeIf { rules.floor == null },
-            place = ai.place.takeIf { rules.place.isBlank() },
+            floor = null, // tested on 18 December: the model's floors were made up, and the rules read floors well
+            // A "place" that is most of the message is the message copied back, not a place.
+            place = ai.place.takeIf { rules.place.isBlank() && (text.isBlank() || it!!.length * 2 <= text.trim().length) },
         )
     }
 }
@@ -92,16 +102,19 @@ object Prompt {
     fun build(text: String) = """
         |You read emergency messages from India, in English, Hinglish or Hindi, and fill in a form.
         |Reply with one JSON object only, no other words, with exactly these keys:
-        |"needs": a list from "rescue", "medical", "food", "water", "shelter", "other"
-        |"affected": number of people, or null if not said
+        |"needs": a list from "rescue" (trapped or must be moved), "medical", "food", "water", "shelter", "other"
+        |"affected": number of people needing help, or null if not said
         |"injured": number of injured people, 0 if not said
-        |"flags": a list from "insulin", "oxygen", "bleeding", "pregnant", "infant", "elderly", "mobility", "breathing"
-        |"floor": floor number (ground = 0), or null if not said
-        |"place": a short place description from the message, or null
-        |Only include what the message says. Do not guess.
+        |"flags": a list from "insulin", "oxygen", "bleeding", "pregnant", "infant", "elderly" (grandparent or old person), "mobility" (cannot walk), "breathing" (trouble breathing or unconscious)
+        |"floor": the floor number if the message names one (ground = 0), otherwise null
+        |"place": the place words from the message, such as a landmark, otherwise null
+        |Use null or an empty list for anything the message does not say. Never guess.
         |
         |Message: building gir gayi, teesri manzil pe 3 log fase hain, ek ko chot lagi hai
         |{"needs":["rescue","medical"],"affected":3,"injured":1,"flags":[],"floor":3,"place":null}
+        |
+        |Message: dada ji ko insulin chahiye, hum mandir ke peeche wali gali mein hain
+        |{"needs":["medical"],"affected":1,"injured":0,"flags":["insulin","elderly"],"floor":null,"place":"mandir ke peeche wali gali"}
         |
         |Message: ${text.replace("\n", " ").take(500)}
         """.trimMargin()
