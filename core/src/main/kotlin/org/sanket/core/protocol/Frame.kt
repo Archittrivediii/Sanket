@@ -19,6 +19,9 @@ private val EPOCH: Instant = Instant.parse("2026-01-01T00:00:00Z")
 fun minutesSinceEpoch(time: Instant): Int =
     Duration.between(EPOCH, time).toMinutes().coerceIn(0, MAX_UINT24.toLong()).toInt()
 
+/** The opposite of [minutesSinceEpoch]. */
+fun instantOfMinutes(minutes: Int): Instant = EPOCH.plusSeconds(minutes * 60L)
+
 /** Every relay moves one hop from [left] to [taken], so they always add up to [START]. */
 data class Hops(val left: Int = START, val taken: Int = START - left) {
     init {

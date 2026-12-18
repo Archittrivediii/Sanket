@@ -7,18 +7,24 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.onEach
+import org.sanket.app.trust.TrustStore
+import org.sanket.app.trust.nowMinutes
 import org.sanket.app.wrapRadio
 import org.sanket.core.mesh.MeshTransport
 import org.sanket.core.mesh.Relay
 import org.sanket.core.mesh.RelayEvent
 import org.sanket.core.mesh.messageKey
+import org.sanket.core.protocol.AckStatus
 import org.sanket.core.protocol.Frame
+import org.sanket.core.trust.ReplyChecker
+import org.sanket.core.trust.ReplyResult
+import org.sanket.core.trust.ResponderList
 import org.sanket.mesh.BleTransport
 import org.sanket.mesh.RadioStatus
 import kotlin.random.Random
 
 /** This phone's part in the mesh. [RelayService] keeps it running; screens read and send through it. */
-class RelayNode(context: Context) {
+class RelayNode(context: Context, private val trust: TrustStore) {
     private val transport = BleTransport(context)
     private val dao = SanketDatabase.open(context).frames()
     private val store = RoomFrameStore(dao)
@@ -53,7 +59,26 @@ class RelayNode(context: Context) {
         }
     }
 
+    private var checkedWith: ResponderList? = null
+    private var checker = ReplyChecker(null, 0)
+
     private suspend fun onEvent(event: RelayEvent) {
-        if (event is RelayEvent.OwnSosRepeated) store.markRepeated(messageKey(event.sos.encode()))
+        when (event) {
+            is RelayEvent.OwnSosRepeated -> store.markRepeated(messageKey(event.sos.encode()))
+            is RelayEvent.UnverifiedReply -> {
+                // Only a verified "Resolved" may stop this phone repeating an SOS.
+                val verified = synchronized(this) {
+                    val now = nowMinutes()
+                    val list = trust.state.value.list?.takeIf { it.isValidAt(now) }
+                    if (list !== checkedWith) {
+                        checkedWith = list
+                        checker = ReplyChecker(list, now)
+                    }
+                    checker.check(event.ack).result == ReplyResult.VERIFIED
+                }
+                if (verified && event.ack.status == AckStatus.RESOLVED) relay.resolved(event.ack)
+            }
+            else -> Unit
+        }
     }
 }

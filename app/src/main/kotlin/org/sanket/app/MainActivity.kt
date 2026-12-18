@@ -24,11 +24,15 @@ import androidx.compose.runtime.setValue
 import kotlinx.coroutines.delay
 import org.sanket.app.relay.RelayService
 import org.sanket.app.relay.carrying
+import org.sanket.app.trust.nowMinutes
+import org.sanket.app.ui.CodeScreen
 import org.sanket.app.ui.ConfirmScreen
 import org.sanket.app.ui.HomeScreen
 import org.sanket.app.ui.Radio
 import org.sanket.app.ui.RadioNotice
 import org.sanket.app.ui.SanketTheme
+import org.sanket.app.ui.ScanScreen
+import org.sanket.app.ui.SetupScreen
 import org.sanket.app.ui.StatusScreen
 import org.sanket.app.ui.TypeScreen
 import org.sanket.mesh.BleTransport
@@ -68,6 +72,7 @@ class MainActivity : ComponentActivity() {
     private fun Screens() {
         val status by model.node.status.collectAsState()
         val saved by model.saved.collectAsState()
+        val trust by model.trust.state.collectAsState()
         val now by produceState(System.currentTimeMillis(), saved) {
             while (true) {
                 value = System.currentTimeMillis()
@@ -93,6 +98,7 @@ class MainActivity : ComponentActivity() {
                 onType = model::startTyping,
                 onOpen = { model.openStatus(it.sos.incidentId) },
                 onCall = ::dial112,
+                onSetup = model::openSetup,
             )
             Screen.Type -> TypeScreen(model.typed, { model.typed = it }, model::confirmTyped, model::back)
             is Screen.Confirm -> ConfirmScreen(
@@ -114,6 +120,19 @@ class MainActivity : ComponentActivity() {
                 onSafe = { model.sendSafe(screen.incidentId) },
                 onBack = model::back,
             )
+            Screen.Setup -> SetupScreen(
+                trust = trust,
+                now = remember(now) { nowMinutes() },
+                message = model.setupMessage,
+                onScan = model::scan,
+                onShowMyCard = model::showMyCard,
+                onEnrolThisPhone = model::enrolThisPhone,
+                onRemove = model::remove,
+                onShowList = model::showList,
+                onBack = model::back,
+            )
+            is Screen.Scan -> ScanScreen(screen.purpose, { model.scanned(screen.purpose, it) }, model::back)
+            is Screen.ShowCode -> CodeScreen(screen.text, screen.kind, model::back)
         }
     }
 

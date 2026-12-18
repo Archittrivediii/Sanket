@@ -82,6 +82,17 @@
     <string name="flag_breathing">Not breathing well or unconscious</string>
 
     <!-- Status. The meanings must match docs/01-requirements.md. -->
+    <string name="status_on_the_way">Help on the way</string>
+    <string name="status_on_the_way_means">A known responder signed a reply saying they have set out. Keep Bluetooth on.</string>
+    <string name="status_acknowledged">Acknowledged</string>
+    <string name="status_acknowledged_means">A known responder signed a reply: they have seen your SOS. This is not a promise that help is coming.</string>
+    <string name="replies">Replies from known responders</string>
+    <string name="reply_seen">%1$s has seen it</string>
+    <string name="reply_accepted">%1$s accepted it</string>
+    <string name="reply_on_the_way">%1$s is on the way</string>
+    <string name="reply_resolved">%1$s marked it resolved</string>
+    <string name="reply_cannot_take">%1$s cannot take it. Your SOS is still being passed on to others.</string>
+    <string name="reply_earlier_version">They saw an earlier version of your SOS.</string>
     <string name="status_sending">Sending</string>
     <string name="status_sending_means">This phone is broadcasting your SOS. Nobody is known to have heard it yet.</string>
     <string name="status_relayed">Relayed</string>
@@ -92,7 +103,7 @@
     <string name="status_over_means">This phone stops repeating an SOS after 24 hours. Send a new one if you still need help.</string>
     <string name="status_earlier_relayed">Another phone has your earlier version.</string>
     <string name="status_unverified_reply">Unverified reply</string>
-    <string name="status_unverified_reply_means">A reply came from someone who is not a known responder. Do not rely on it. Your status has not changed.</string>
+    <string name="status_unverified_reply_means">A reply came that this phone cannot check: it is not from a responder in this phone\'s list, or this phone has no list. Do not rely on it. Your status has not changed.</string>
     <string name="status_advice">Keep Bluetooth on. Stay where you are if it is safe.</string>
     <string name="status_contents">What was sent</string>
     <string name="no_needs">No need chosen</string>
@@ -107,4 +118,59 @@
     <string name="minutes_ago">%d min ago</string>
     <string name="hours_ago">%d h ago</string>
     <string name="days_ago">%d d ago</string>
+
+    <!-- Setup: responder list, responders and coordinator -->
+    <string name="setup">Setup</string>
+    <string name="open_setup">Setup: responder list and enrolment</string>
+    <string name="valid_until">Valid until %1$s</string>
+    <string name="list_title">Responder list</string>
+    <string name="list_none">No responder list on this phone. Replies cannot be checked, so none can change your SOS status.</string>
+    <string name="list_expired">The responder list has expired. Replies cannot be checked until you scan a new one.</string>
+    <plurals name="list_loaded">
+        <item quantity="one">Signed list with %1$d responder. Replies from them can be checked.</item>
+        <item quantity="other">Signed list with %1$d responders. Replies from them can be checked.</item>
+    </plurals>
+    <string name="list_scan">Scan responder list</string>
+    <string name="responder_title">I am a responder</string>
+    <string name="responder_explain">Only for rescue teams. Make your code, and show it to your coordinator.</string>
+    <string name="responder_name">Your name and team</string>
+    <string name="responder_name_hint">For example: Asha, NDRF team 2. Up to 24 letters.</string>
+    <string name="responder_show">Show my responder code</string>
+    <string name="responder_not_yet">This phone is not in the responder list yet. Show your code to the coordinator, then scan the new list.</string>
+    <string name="responder_yes">This phone is a responder: %1$s.</string>
+    <string name="coordinator_title">Coordinator</string>
+    <string name="coordinator_explain">Only for the person who enrols responders. It needs a code from the organisation\'s computer.</string>
+    <string name="coordinator_expired">This phone\'s coordinator pass has expired. Get a new code from the organisation\'s computer.</string>
+    <string name="coordinator_scan_setup">Set up as coordinator</string>
+    <string name="coordinator_yes">This phone is a coordinator until %1$s.</string>
+    <string name="coordinator_none_enrolled">No responders added yet.</string>
+    <string name="coordinator_scan_responder">Scan a responder\'s code</string>
+    <string name="coordinator_add_me">Add this phone (%1$s)</string>
+    <string name="coordinator_show_list">Show signed list</string>
+    <string name="coordinator_list_explain">Every phone must scan the signed list again after you add or remove anyone. A list lasts 7 days.</string>
+    <string name="remove">Remove</string>
+    <string name="scan_list_title">Scan the responder list</string>
+    <string name="scan_responder_title">Scan a responder\'s code</string>
+    <string name="scan_coordinator_title">Scan the coordinator code</string>
+    <string name="scan_hint">Hold the camera steady over the code.</string>
+    <string name="camera_why">Sanket needs the camera only to read these codes. Nothing is recorded.</string>
+    <plurals name="scan_list_loaded">
+        <item quantity="one">Responder list loaded: %1$d responder.</item>
+        <item quantity="other">Responder list loaded: %1$d responders.</item>
+    </plurals>
+    <string name="scan_list_same">This list is already on this phone.</string>
+    <string name="scan_list_older">This list is older than the one on this phone, so it was not loaded.</string>
+    <string name="scan_list_expired">This list has expired, so it was not loaded.</string>
+    <string name="scan_not_list">This is not a responder list signed for Sanket. Nothing was loaded.</string>
+    <string name="scan_not_responder">This is not a responder code.</string>
+    <string name="scan_coordinator_ok">This phone is now a coordinator.</string>
+    <string name="scan_not_coordinator">This is not a valid coordinator code, or it has expired.</string>
+    <string name="enrol_added">Responder added. Show the signed list to every phone again.</string>
+    <string name="enrol_already">This responder is already added.</string>
+    <string name="enrol_clash">Cannot add this responder: their code looks like one already added, so replies could not tell them apart.</string>
+    <string name="enrol_full">The list is full: at most 20 responders.</string>
+    <string name="code_my_card">My responder code</string>
+    <string name="code_my_card_explain">Show this to your coordinator. It holds your name and public key only; your private key never leaves this phone.</string>
+    <string name="code_list">Signed responder list</string>
+    <string name="code_list_explain">Every phone, survivors and relays too, scans this to check replies. It was signed just now.</string>
 </resources>

@@ -107,6 +107,66 @@ Never drop an SOS because of its details. Read a reserved location source as no 
 
 **Demo builds only:** add one byte at the end with the transmitting phone’s number, so each phone can ignore all but its chosen neighbours.
 
+## Trust cards: QR codes for enrolment
+
+These never go over Bluetooth. They pass from screen to camera as QR codes. Each QR code holds the text `SANKET:` and then the card's bytes in URL-safe Base64 without padding. Byte 0 says which card it is. Times are in the same minutes as the SOS. Names are UTF-8, 1 to 24 bytes, and never cut inside a character.
+
+**Responder card** (`0x51`): a responder's phone shows it, and the coordinator scans it. It is not signed: the coordinator checks the person face to face.
+
+| Bytes | Field |
+| --- | --- |
+| 0 | `0x51` |
+| 1–32 | Responder's Ed25519 public key |
+| 33 | Name length *n* |
+| 34 to 33+*n* | Name |
+
+**Coordinator pass** (`0x52`, 100 bytes): made on the organisation's computer and signed with the root key. The root public key is built into the app.
+
+| Bytes | Field |
+| --- | --- |
+| 0 | `0x52` |
+| 1–32 | Coordinator's Ed25519 public key |
+| 33–35 | Valid until |
+| 36–99 | Root's Ed25519 signature of bytes 0–35 |
+
+**Coordinator setup** (`0x54`, 133 bytes): shown once on the organisation's computer and scanned by the coordinator's phone. Byte 0 is `0x54`, bytes 1–32 are the coordinator's private seed, and bytes 33–132 are its pass. It is secret: never save it as a file, photo or screenshot.
+
+**Responder list** (`0x53`): the coordinator's phone shows it, and every other phone scans it.
+
+| Bytes | Field |
+| --- | --- |
+| 0 | `0x53` |
+| 1–100 | Coordinator pass |
+| 101–103 | Issued at |
+| 104–106 | Valid until |
+| 107 | Number of responders, 1 to 20 |
+| then, for each | 32-byte public key, 1-byte name length, name |
+| last 64 | Coordinator's signature of every byte before it |
+
+**Checking a list.** Refuse it if any of these is true:
+
+- The pass is not signed by the built-in root key.
+- The list is not signed by the key in its pass.
+- This phone's clock is past the pass's or the list's valid-until time.
+- The list is valid for longer than its pass.
+- Two responders share a key ID, the count is outside 1 to 20, a name is empty, too long or not valid UTF-8, or there are bytes left over.
+
+A phone keeps one list. A valid list issued at the same time or later replaces it; one issued earlier is refused, unless the kept list has expired. The coordinator makes lists valid for 7 days, and never past its pass.
+
+**Roles.** A phone is a responder only while its own public key is in its valid list. A phone is a coordinator while it holds a coordinator setup whose pass is valid. Only these phones may show other people's SOS details (R13).
+
+**Checking a reply.** Take replies in the order this phone received them.
+
+| Case | Result |
+| --- | --- |
+| No valid list on this phone | Unverified |
+| Key ID not in the list | Unverified |
+| Key ID in the list, but the signature fails | Rejected: not shown, not counted |
+| Valid, but the sequence number is not higher than the last verified one from that key for that incident | Old: ignored |
+| Valid, with a higher sequence number | Verified |
+
+Only a verified reply may change an SOS status.
+
 ## Test vectors
 
 A reference script generated these. The Kotlin encoder must produce exactly the same bytes.

@@ -91,6 +91,8 @@ In a straight line, each phone may also hear the one after next. Record the hop 
 | B | Relay, and survivor 2 in English |
 | C | Enrolled responder and coordinator |
 
+Before filming: on the Mac, run the `coordinator` command in `tools/README.md` and scan it on C. On C, add this phone as a responder, then show the signed list and scan it on A and B. Each phone's Setup screen must show the list as valid.
+
 1. Show all three phones in airplane mode with no SIM signal.
 2. Say that the neighbour filter is on because the phones share one room. Show the hop count.
 3. On A, enter: “building gir gayi, teesri manzil pe 3 log fase hain, ek ko chot lagi hai”.

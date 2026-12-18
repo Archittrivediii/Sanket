@@ -31,7 +31,7 @@ Tasks marked **Claude Code** are coding work. Tasks marked **Team** need people 
   - Result, 17 December: the team reported a pass with three phones in total, so the longest line was A to B to C (two hops). Three hops is tested only in the simulator.
 - [ ] **T10 (Claude Code): survivor screens.** Home, confirm and status, following `01-requirements.md`. Include the 2-second hold to send. Show only this phone's own SOS, and "Carrying N SOS for others" with no details (R13). Speak and Read aloud come with T14, the last known position with T16, and Hindi labels with T18.
   - Check: a typed SOS can be sent in under 20 seconds, and the 2-second hold works with nothing typed.
-- [ ] **T11 (Claude Code): trust.** Add responder key creation, QR enrolment, the signed responder list and reply checking. A phone counts as a responder only if its own key is in the signed list (R13).
+- [x] **T11 (Claude Code): trust.** Add responder key creation, QR enrolment, the signed responder list and reply checking. A phone counts as a responder only if its own key is in the signed list (R13).
   - Check: enrolled, unknown, altered and replayed replies each behave as `05-test-and-demo.md` describes.
 - [ ] **T12 (Claude Code): responder list.** Role filter, urgency order, Accept and Reject. Only responders and coordinators can open it (R13).
   - Check (Team): with three phones, a typed SOS gets a verified "Acknowledged" over two hops. The relay phone never shows its details, on screen or in a notification.

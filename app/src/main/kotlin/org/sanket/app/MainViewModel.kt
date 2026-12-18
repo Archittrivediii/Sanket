@@ -9,8 +9,8 @@ import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flowOn
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import org.sanket.app.relay.FrameRow
@@ -18,7 +18,12 @@ import org.sanket.app.relay.OwnReport
 import org.sanket.app.relay.compose
 import org.sanket.app.relay.hold
 import org.sanket.app.relay.ownReports
+import org.sanket.app.trust.nowMinutes
 import org.sanket.core.SosDraft
+import org.sanket.core.trust.AddResult
+import org.sanket.core.trust.ListChoice
+import org.sanket.core.trust.QrText
+import org.sanket.core.trust.ResponderCard
 
 sealed interface Screen {
     data object Home : Screen
@@ -27,7 +32,19 @@ sealed interface Screen {
     /** [updating] is the incident being edited, or null for a new SOS. */
     data class Confirm(val updating: Int?) : Screen
     data class Status(val incidentId: Int) : Screen
+    data object Setup : Screen
+    data class Scan(val purpose: ScanPurpose) : Screen
+
+    /** [text] is the QR code's contents. */
+    data class ShowCode(val text: String, val kind: CodeKind) : Screen
 }
+
+enum class ScanPurpose { LIST, RESPONDER, COORDINATOR }
+
+enum class CodeKind { MY_CARD, LIST }
+
+/** The result of the last scan, shown on the setup screen. [text] is a plurals resource when [count] is set. */
+class SetupMessage(val text: Int, val count: Int? = null, val good: Boolean = true)
 
 /** Everything this phone holds, as the survivor screens need it. Never the contents of other people's SOS. */
 class Saved(val own: List<OwnReport> = emptyList(), val others: List<FrameRow> = emptyList())
@@ -35,9 +52,11 @@ class Saved(val own: List<OwnReport> = emptyList(), val others: List<FrameRow> =
 class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val app = application as SanketApp
     val node = app.node
+    val trust = app.trust
 
-    val saved: StateFlow<Saved> = node.frames
-        .map { rows -> Saved(ownReports(rows), rows.filter { !it.own }) }
+    val saved: StateFlow<Saved> = combine(node.frames, trust.state) { rows, trusted ->
+        Saved(ownReports(rows, trusted.list, nowMinutes()), rows.filter { !it.own })
+    }
         .flowOn(Dispatchers.Default)
         .stateIn(viewModelScope, SharingStarted.Eagerly, Saved())
 
@@ -86,9 +105,75 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         openStatus(outgoing.incidentId)
     }
 
+    var setupMessage by mutableStateOf<SetupMessage?>(null)
+        private set
+
+    fun openSetup() {
+        setupMessage = null
+        screen = Screen.Setup
+    }
+
+    fun scan(purpose: ScanPurpose) {
+        screen = Screen.Scan(purpose)
+    }
+
+    /** The camera reports the same code many times, so only the first one counts. */
+    fun scanned(purpose: ScanPurpose, text: String) {
+        if (screen != Screen.Scan(purpose)) return
+        val bytes = QrText.decode(text)
+        setupMessage = when (purpose) {
+            ScanPurpose.LIST -> listMessage(bytes?.let(trust::loadList) ?: ListChoice.INVALID)
+            ScanPurpose.RESPONDER -> {
+                val card = bytes?.let(ResponderCard::decode)
+                if (card == null) SetupMessage(R.string.scan_not_responder, good = false) else enrolMessage(trust.enrol(card))
+            }
+            ScanPurpose.COORDINATOR ->
+                if (bytes != null && trust.becomeCoordinator(bytes)) SetupMessage(R.string.scan_coordinator_ok)
+                else SetupMessage(R.string.scan_not_coordinator, good = false)
+        }
+        screen = Screen.Setup
+    }
+
+    private fun listMessage(choice: ListChoice) = when (choice) {
+        ListChoice.LOADED -> SetupMessage(R.plurals.scan_list_loaded, trust.state.value.list?.responders?.size ?: 0)
+        ListChoice.SAME -> SetupMessage(R.string.scan_list_same)
+        ListChoice.OLDER -> SetupMessage(R.string.scan_list_older, good = false)
+        ListChoice.EXPIRED -> SetupMessage(R.string.scan_list_expired, good = false)
+        ListChoice.INVALID -> SetupMessage(R.string.scan_not_list, good = false)
+    }
+
+    private fun enrolMessage(result: AddResult) = when (result) {
+        AddResult.ADDED -> SetupMessage(R.string.enrol_added)
+        AddResult.ALREADY_ADDED -> SetupMessage(R.string.enrol_already)
+        AddResult.SAME_KEY_ID -> SetupMessage(R.string.enrol_clash, good = false)
+        AddResult.FULL -> SetupMessage(R.string.enrol_full, good = false)
+    }
+
+    /** Makes this phone's responder key the first time, then shows its card. */
+    fun showMyCard(name: String) {
+        val card = trust.setMyName(name) ?: return
+        screen = Screen.ShowCode(QrText.encode(card.encode()), CodeKind.MY_CARD)
+    }
+
+    fun enrolThisPhone() {
+        trust.state.value.myCard?.let { setupMessage = enrolMessage(trust.enrol(it)) }
+    }
+
+    fun remove(card: ResponderCard) {
+        trust.remove(card)
+        setupMessage = null
+    }
+
+    /** Signs the list now, so it always holds the latest responders. */
+    fun showList() {
+        val list = trust.signList() ?: return
+        screen = Screen.ShowCode(QrText.encode(list.encode()), CodeKind.LIST)
+    }
+
     fun back() {
         screen = when (val from = screen) {
             is Screen.Confirm -> if (from.updating == null) Screen.Type else Screen.Status(from.updating)
+            is Screen.Scan, is Screen.ShowCode -> Screen.Setup
             else -> Screen.Home
         }
     }

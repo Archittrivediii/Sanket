@@ -19,17 +19,26 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import org.sanket.app.R
 import org.sanket.app.relay.OwnReport
+import org.sanket.app.relay.VerifiedReply
+import org.sanket.core.protocol.AckStatus
 
 /** What is known about an SOS. Nothing here may claim more than this phone has evidence for. */
 enum class SosStatus(@param:StringRes val title: Int, @param:StringRes val meaning: Int) {
+    HELP_ON_THE_WAY(R.string.status_on_the_way, R.string.status_on_the_way_means),
+    ACKNOWLEDGED(R.string.status_acknowledged, R.string.status_acknowledged_means),
     SENDING(R.string.status_sending, R.string.status_sending_means),
     RELAYED(R.string.status_relayed, R.string.status_relayed_means),
     NOT_SENDING(R.string.status_not_sending, R.string.status_not_sending_means),
     OVER(R.string.status_over, R.string.status_over_means),
 }
 
-/** [report] is null for the moment between sending an SOS and saving it. */
+/**
+ * [report] is null for the moment between sending an SOS and saving it. Only verified replies count:
+ * [OwnReport.replies] never holds any other kind.
+ */
 fun statusOf(report: OwnReport?, radio: Radio, now: Long) = when {
+    report != null && report.replies.any { it.ack.status == AckStatus.ON_THE_WAY } -> SosStatus.HELP_ON_THE_WAY
+    report != null && report.replies.isNotEmpty() -> SosStatus.ACKNOWLEDGED
     report != null && report.isOver(now) -> SosStatus.OVER
     report?.relayedAt != null -> SosStatus.RELAYED
     !radio.canSend -> SosStatus.NOT_SENDING
@@ -61,7 +70,7 @@ fun StatusScreen(
             Text(
                 stringResource(status.title),
                 color = when (status) {
-                    SosStatus.RELAYED -> Good
+                    SosStatus.RELAYED, SosStatus.ACKNOWLEDGED, SosStatus.HELP_ON_THE_WAY -> Good
                     SosStatus.SENDING -> Color.Unspecified
                     SosStatus.NOT_SENDING, SosStatus.OVER -> Warning
                 },
@@ -71,6 +80,12 @@ fun StatusScreen(
         }
         notice()
         if (report?.earlierRelayed == true) Text(stringResource(R.string.status_earlier_relayed))
+        if (report != null && report.replies.isNotEmpty()) {
+            Panel {
+                Section(stringResource(R.string.replies))
+                report.replies.forEach { Reply(it, report, now) }
+            }
+        }
         if (report?.hasUnverifiedReply == true) {
             Panel {
                 Text(
@@ -100,6 +115,20 @@ fun StatusScreen(
             },
         )
     }
+}
+
+@Composable
+private fun Reply(reply: VerifiedReply, report: OwnReport, now: Long) {
+    val said = when (reply.ack.status) {
+        AckStatus.SEEN -> R.string.reply_seen
+        AckStatus.ACCEPTED -> R.string.reply_accepted
+        AckStatus.ON_THE_WAY -> R.string.reply_on_the_way
+        AckStatus.RESOLVED -> R.string.reply_resolved
+        AckStatus.CANNOT_TAKE -> R.string.reply_cannot_take
+    }
+    Text(stringResource(said, reply.responder), style = MaterialTheme.typography.titleMedium)
+    if (reply.ack.revision < report.sos.revision) Quiet(stringResource(R.string.reply_earlier_version))
+    Quiet(ago(reply.receivedAt, now))
 }
 
 @Composable

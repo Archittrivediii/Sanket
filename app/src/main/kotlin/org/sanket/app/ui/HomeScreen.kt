@@ -14,6 +14,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -56,6 +58,7 @@ fun HomeScreen(
     onType: () -> Unit,
     onOpen: (OwnReport) -> Unit,
     onCall: () -> Unit,
+    onSetup: () -> Unit,
 ) = Page(
     bottom = {
         OtherButton(stringResource(R.string.type_details), onClick = onType)
@@ -86,6 +89,9 @@ fun HomeScreen(
         }
     }
     if (carrying > 0) Quiet(pluralStringResource(R.plurals.carrying, carrying, carrying))
+    TextButton(onSetup, Modifier.heightIn(min = 48.dp)) {
+        Text(stringResource(R.string.open_setup), color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
 }
 
 /**

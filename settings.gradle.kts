@@ -15,4 +15,4 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "Sanket"
-include(":core", ":mesh", ":app", ":rangetest")
+include(":core", ":mesh", ":app", ":rangetest", ":tools")

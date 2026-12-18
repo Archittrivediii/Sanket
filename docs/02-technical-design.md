@@ -18,6 +18,7 @@ The app is one Android project with a pure Kotlin core, so most logic can be tes
 | `:mesh` | Bluetooth sending and scanning | Yes |
 | `:app` | Compose screens, foreground service, Room database, speech, AI, location | Yes |
 | `:rangetest` | Throwaway range-test app | Yes |
+| `:tools` | The organisation's root key tool. Runs on a computer, never in the app | No |
 
 Everything above the radio depends on one interface. The simulated version runs many virtual phones in unit tests.
 
@@ -107,11 +108,14 @@ Incidents, places and replies are worked out from the `frame` rows, so there is 
 
 ## Trust
 
-1. Each responder phone creates its own key pair. The private key never leaves the phone.
-2. Before the event, the coordinator scans each responder's QR code.
-3. The coordinator signs the list of responder public keys. Every phone loads that list by QR code or file.
-4. The organisation's root public key is built into the app, so a forged list is rejected.
-5. An acknowledgement from a key outside the list is shown as unverified.
+1. The organisation makes one root key on its computer with `:tools`. The private half stays in a file there and is never committed. The public half is built into the app, so a forged list is rejected.
+2. The computer gives the coordinator's phone a key and a pass signed by the root, as a QR code shown once on screen.
+3. Each responder phone creates its own key pair. The private key never leaves the phone.
+4. Before the event, the coordinator scans each responder's QR code.
+5. The coordinator's phone signs the list of responder public keys, valid for 7 days. Every phone loads that list by QR code.
+6. An acknowledgement from a key outside the list is shown as unverified.
+
+Private keys on phones are encrypted with an AES key kept in the Android Keystore. The exact card bytes and checks are in `03-message-protocol.md`, under "Trust cards".
 
 ## Known limits
 
@@ -122,5 +126,9 @@ Incidents, places and replies are worked out from the `frame` rows, so there is 
 | Relay phones hide an SOS but do not encrypt it | Its owner sees no details, but someone with technical skill could still read them | Never claim that nobody can read it |
 | Messages are not encrypted | Nearby phones can read location and health flags | Clear notice; encryption planned |
 | A stolen responder phone stays trusted | It can send valid replies until lists are updated | Short-lived lists; stated openly |
+| Replies can be checked only on phones that scanned the list beforehand | A survivor whose phone never loaded the list sees every reply as unverified, so their status never reaches "Acknowledged" | Load the list during preparedness drills; stated openly. Sending the list over Bluetooth would need a new message type |
+| Lists rely on phone clocks | A phone with a clock set far ahead treats a valid list as expired | Expiry only removes trust, never adds it |
+| The coordinator's private key is shown once as a QR code | Anyone who photographs that screen could sign lists until the pass expires | Show it privately; passes last 30 days by default |
+| Losing the root key file | No new coordinator passes can be made | Keep a backup; otherwise make a new root and rebuild the app |
 | Radio flooding | An attacker can jam a small area | Cannot be prevented in an app |
 | Battery use | Constant scanning drains the phone | Measured in testing; slower repeats below 15% |

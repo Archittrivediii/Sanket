@@ -29,7 +29,7 @@ Sanket is a native Android app that carries an SOS from phone to phone over Blue
 
 - Kotlin, Jetpack Compose, coroutines, Room. Minimum SDK 31; target the latest stable SDK installed.
 - Use current stable, mutually compatible versions. Check them; do not guess.
-- Modules: `:core` (pure Kotlin, no Android imports), `:mesh`, `:app`, `:rangetest`.
+- Modules: `:core` (pure Kotlin, no Android imports), `:mesh`, `:app`, `:rangetest`, `:tools` (the organisation's root key tool; never in the app).
 - Application IDs: `org.sanket.app` and `org.sanket.rangetest`. Code packages: `org.sanket.*`.
 - Ed25519 through Bouncy Castle in `:core`.
 - On-device AI through LiteRT-LM. Do not use the MediaPipe LLM Inference API; it is in maintenance-only mode.

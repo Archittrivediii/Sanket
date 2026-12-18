@@ -12,7 +12,14 @@ import org.sanket.core.protocol.Ack
 import org.sanket.core.protocol.AckStatus
 import org.sanket.core.protocol.Frame
 import org.sanket.core.protocol.Need
+import org.sanket.core.protocol.ResponderKeys
 import org.sanket.core.protocol.Sos
+import org.sanket.core.protocol.minutesSinceEpoch
+import org.sanket.core.trust.CoordinatorPass
+import org.sanket.core.trust.CoordinatorSetup
+import org.sanket.core.trust.ResponderCard
+import org.sanket.core.trust.ResponderList
+import java.time.Instant
 import org.sanket.app.ui.Radio
 import org.sanket.app.ui.SosStatus
 import org.sanket.app.ui.statusOf
@@ -161,6 +168,67 @@ class ReportsTest {
         assertTrue(report.hasUnverifiedReply)
         assertNull(report.relayedAt)
         assertFalse(ownReports(sent + rows(reply.dropLast(1), own = false)).single().hasUnverifiedReply)
+    }
+
+    private val minutes = minutesSinceEpoch(Instant.ofEpochMilli(NOW))
+    private val asha = ByteArray(32) { 3 }
+    private val trusted = ResponderList.sign(
+        CoordinatorSetup(
+            ByteArray(32) { 2 },
+            CoordinatorPass.issue(ByteArray(32) { 1 }, ResponderKeys.publicKey(ByteArray(32) { 2 }), minutes + 30 * 24 * 60),
+        ),
+        listOf(ResponderCard(ResponderKeys.publicKey(asha), "Asha")),
+        issuedAt = minutes, validUntil = minutes + 7 * 24 * 60,
+    )
+
+    private fun reply(sent: List<FrameRow>, sequence: Int, status: AckStatus, seed: ByteArray = asha) =
+        Ack.sign(seed, sent.first().sos()!!.incidentId, 0, status, sequence, minutes).toPieces()
+
+    private fun statusWith(rows: List<FrameRow>) =
+        statusOf(ownReports(rows, trusted, minutes).single(), Radio(RadioStatus.LISTENING, true), NOW)
+
+    @Test
+    fun `a reply signed by an enrolled responder acknowledges the SOS`() {
+        val sent = send(draft)
+        val rows = sent + rows(reply(sent, 1, AckStatus.ACCEPTED), NOW + 1, own = false)
+        val report = ownReports(rows, trusted, minutes).single()
+        assertEquals("Asha", report.replies.single().responder)
+        assertFalse(report.hasUnverifiedReply)
+        assertEquals(SosStatus.ACKNOWLEDGED, statusWith(rows))
+        val onTheWay = rows + rows(reply(sent, 2, AckStatus.ON_THE_WAY), NOW + 2, own = false)
+        assertEquals(SosStatus.HELP_ON_THE_WAY, statusWith(onTheWay))
+    }
+
+    @Test
+    fun `without the list, the same reply is only unverified`() {
+        val sent = send(draft)
+        val report = ownReports(sent + rows(reply(sent, 1, AckStatus.ON_THE_WAY), own = false)).single()
+        assertTrue(report.replies.isEmpty())
+        assertTrue(report.hasUnverifiedReply)
+        assertEquals(SosStatus.SENDING, statusOf(report, Radio(RadioStatus.LISTENING, true), NOW))
+    }
+
+    @Test
+    fun `an altered reply and an old one change nothing`() {
+        val sent = send(draft)
+        val altered = reply(sent, 1, AckStatus.ON_THE_WAY).mapIndexed { i, piece ->
+            if (i == 4) piece.copyOf().also { it[it.size - 1] = (it[it.size - 1].toInt() xor 1).toByte() } else piece
+        }
+        val withAltered = sent + rows(altered, own = false)
+        assertEquals(SosStatus.SENDING, statusWith(withAltered))
+        assertFalse(ownReports(withAltered, trusted, minutes).single().hasUnverifiedReply)
+
+        val newer = rows(reply(sent, 5, AckStatus.ACCEPTED), NOW + 1, own = false)
+        val replayed = rows(reply(sent, 3, AckStatus.ON_THE_WAY), NOW + 2, own = false)
+        assertEquals(SosStatus.ACKNOWLEDGED, statusWith(sent + newer + replayed))
+    }
+
+    @Test
+    fun `a reply from a stranger is unverified even with a list`() {
+        val sent = send(draft)
+        val rows = sent + rows(reply(sent, 1, AckStatus.ON_THE_WAY, ByteArray(32) { 8 }), own = false)
+        assertTrue(ownReports(rows, trusted, minutes).single().hasUnverifiedReply)
+        assertEquals(SosStatus.SENDING, statusWith(rows))
     }
 
     @Test

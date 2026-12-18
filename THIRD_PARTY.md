@@ -12,6 +12,8 @@ Every library, model and tool used by Sanket. Add a row in the same commit that 
 | [AndroidX Room](https://developer.android.com/jetpack/androidx/releases/room) | 2.8.5 | Apache 2.0 | Saving messages on the phone |
 | [kotlinx.coroutines](https://github.com/Kotlin/kotlinx.coroutines) | 1.11.0 | Apache 2.0 | Background work and message streams |
 | [Bouncy Castle](https://www.bouncycastle.org) `bcprov-jdk18on` | 1.87 | Bouncy Castle Licence (MIT style) | Ed25519 signatures |
+| [AndroidX CameraX](https://developer.android.com/jetpack/androidx/releases/camera) `camera-camera2`, `camera-lifecycle`, `camera-view` | 1.7.0 | Apache 2.0 | Camera preview for scanning enrolment QR codes |
+| [ZXing](https://github.com/zxing/zxing) `core` | 3.5.4 | Apache 2.0 | Making and reading QR codes, in the app and in `:tools` |
 
 These also bring in other AndroidX, Kotlin and kotlinx libraries, Guava ListenableFuture, JSpecify and JetBrains annotations, all Apache 2.0.
 

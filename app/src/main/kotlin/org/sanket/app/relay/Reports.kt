@@ -10,6 +10,9 @@ import org.sanket.core.protocol.PlaceText
 import org.sanket.core.protocol.Rejoiner
 import org.sanket.core.protocol.Sos
 import org.sanket.core.protocol.minutesSinceEpoch
+import org.sanket.core.trust.ReplyChecker
+import org.sanket.core.trust.ReplyResult
+import org.sanket.core.trust.ResponderList
 import java.time.Instant
 import kotlin.random.Random
 
@@ -23,6 +26,7 @@ private const val LAST_REVISION = 7
  * @property sentAt when this version was sent, in milliseconds
  * @property relayedAt when another phone was first heard repeating this version
  * @property earlierRelayed true if only an earlier version was heard being repeated
+ * @property replies the newest verified reply from each responder, newest first. Only these may change the status.
  * @property hasUnverifiedReply a reply arrived that proves nothing. It must never change the status.
  */
 class OwnReport(
@@ -31,7 +35,8 @@ class OwnReport(
     val sentAt: Long,
     val relayedAt: Long?,
     val earlierRelayed: Boolean,
-    val hasUnverifiedReply: Boolean,
+    val replies: List<VerifiedReply> = emptyList(),
+    val hasUnverifiedReply: Boolean = false,
 ) {
     val draft get() = SosDraft.of(sos, place)
     val isSafe get() = sos.needs == setOf(Need.REPORTS_SAFE)
@@ -39,11 +44,20 @@ class OwnReport(
     fun isOver(now: Long) = now - sentAt >= REPEAT_FOR_MS
 }
 
-/** This phone's own SOS messages, newest first. */
-fun ownReports(rows: List<FrameRow>): List<OwnReport> {
+/**
+ * A reply signed by an enrolled responder.
+ *
+ * @property receivedAt this phone's time when the reply was complete
+ */
+class VerifiedReply(val ack: Ack, val responder: String, val receivedAt: Long)
+
+class Replies(val verified: Map<Int, List<VerifiedReply>>, val unverified: Set<Int>)
+
+/** This phone's own SOS messages, newest first. Replies are checked against [list], if this phone has one. */
+fun ownReports(rows: List<FrameRow>, list: ResponderList? = null, nowMinutes: Int = 0): List<OwnReport> {
     val frames = rows.mapNotNull { row -> Frame.decode(row.bytes)?.let { row to it } }
     val places = places(frames.filter { it.first.own })
-    val replied = repliedTo(frames.filter { !it.first.own })
+    val replies = replies(frames.filter { !it.first.own }, list, nowMinutes)
     return frames.filter { it.first.own && it.second is Sos }.groupBy { it.second.incidentId }.values.map { versions ->
         val (row, frame) = versions.maxBy { (_, frame) -> (frame as Sos).revision }
         val sos = frame as Sos
@@ -53,7 +67,8 @@ fun ownReports(rows: List<FrameRow>): List<OwnReport> {
             sentAt = row.receivedAt,
             relayedAt = row.repeatedAt,
             earlierRelayed = row.repeatedAt == null && versions.any { it.first.repeatedAt != null },
-            hasUnverifiedReply = sos.incidentId in replied,
+            replies = replies.verified[sos.incidentId].orEmpty(),
+            hasUnverifiedReply = sos.incidentId in replies.unverified,
         )
     }.sortedByDescending { it.sentAt }
 }
@@ -71,11 +86,29 @@ private fun places(frames: List<Pair<FrameRow, Frame>>): Map<Pair<Int, Int>, Str
         }.toMap()
 }
 
-// No responder can be enrolled until T11, so every reply is unverified for now.
-private fun repliedTo(frames: List<Pair<FrameRow, Frame>>): Set<Int> {
+/**
+ * Checks every reply in the order it arrived, so an old sequence number replayed later is ignored.
+ * Rejected and old replies are left out altogether.
+ */
+fun replies(frames: List<Pair<FrameRow, Frame>>, list: ResponderList?, nowMinutes: Int): Replies {
     val rejoiner = Rejoiner()
-    return frames.mapNotNull { it.second as? Piece }.filter { it.type == PieceType.ACK }
-        .mapNotNull { piece -> rejoiner.add(piece)?.let { Ack.decode(it, piece.incidentId) }?.incidentId }.toSet()
+    val checker = ReplyChecker(list, nowMinutes)
+    val newest = HashMap<Pair<Int, Int>, VerifiedReply>()
+    val unverified = HashSet<Int>()
+    frames.filter { (it.second as? Piece)?.type == PieceType.ACK }.sortedBy { it.first.receivedAt }.forEach { (row, frame) ->
+        val piece = frame as Piece
+        val ack = rejoiner.add(piece)?.let { Ack.decode(it, piece.incidentId) } ?: return@forEach
+        val checked = checker.check(ack)
+        when (checked.result) {
+            ReplyResult.VERIFIED ->
+                newest[ack.incidentId to ack.keyId] = VerifiedReply(ack, checked.responder!!.name, row.receivedAt)
+            ReplyResult.UNVERIFIED -> unverified += ack.incidentId
+            ReplyResult.REJECTED, ReplyResult.OLD -> Unit
+        }
+    }
+    val verified = newest.values.groupBy { it.ack.incidentId }
+        .mapValues { (_, replies) -> replies.sortedByDescending { it.receivedAt } }
+    return Replies(verified, unverified)
 }
 
 class Outgoing(val incidentId: Int, val messages: List<ByteArray>)
