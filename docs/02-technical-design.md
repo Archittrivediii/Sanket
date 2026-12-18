@@ -39,7 +39,7 @@ interface MeshTransport {
 | Storage | Room |
 | Signatures | Ed25519 through Bouncy Castle, the same code on phone and laptop |
 | Private key | Encrypted with an Android Keystore key |
-| Speech | `SpeechRecognizer.createOnDeviceSpeechRecognizer`, `hi-IN` and `en-IN`; Vosk as fallback |
+| Speech | `SpeechRecognizer.createOnDeviceSpeechRecognizer`, `hi-IN` and `en-IN`. Typing is always one tap away. Vosk is added only if the team's phones turn out to have no offline Hindi pack |
 | AI model | Gemma 3 1B through LiteRT-LM, loaded before the event and not inside the app file |
 
 Gemma 3 1B is [529 MB, and Google recommends at least 4 GB of memory](https://developers.googleblog.com/en/gemma-3-on-mobile-and-web-with-google-ai-edge/). Phones below that use rules only.

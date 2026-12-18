@@ -216,4 +216,32 @@
     <string name="reject">Reject</string>
     <string name="on_the_way">On the way</string>
     <string name="resolved">Resolved</string>
+
+    <!-- Voice -->
+    <string name="speak">Speak</string>
+    <string name="type">Type</string>
+    <string name="speak_title">Say what happened</string>
+    <string name="speak_listening">Listening…</string>
+    <string name="speak_hint">Say who is hurt, how many people, which floor and where. For example: "teesri manzil pe 3 log fase hain".</string>
+    <string name="type_instead">Type instead</string>
+    <string name="try_again">Try again</string>
+    <string name="language_hindi">Hindi / Hinglish</string>
+    <string name="language_english">English</string>
+    <string name="microphone_why">Sanket needs the microphone only while you speak. Your voice is understood on this phone and never sent anywhere.</string>
+    <string name="voice_not_on_phone">This phone cannot understand speech offline. Please type instead.</string>
+    <string name="voice_pack_missing">The offline speech pack for this language is not on this phone. Type instead, or try the other language.</string>
+    <string name="voice_nothing_heard">Nothing was heard. Try again, closer to the phone.</string>
+    <string name="voice_no_permission">The microphone is not allowed. Type instead, or allow it in the phone\'s settings.</string>
+    <string name="voice_busy">The speech recogniser is busy. Try again in a moment.</string>
+    <string name="voice_other">Voice did not work this time. Try again, or type instead.</string>
+    <string name="read_aloud">Read aloud</string>
+    <string name="packs_title">Speech packs</string>
+    <string name="packs_explain">Download these before a disaster, while you still have internet. Speaking an SOS then works with no signal.</string>
+    <string name="pack_checking">%1$s: checking…</string>
+    <string name="pack_ready">%1$s: ready offline</string>
+    <string name="pack_downloading">%1$s: downloading…</string>
+    <string name="pack_missing">%1$s: not downloaded</string>
+    <string name="pack_not_available">%1$s: this phone has no offline pack. Typing still works.</string>
+    <string name="pack_unknown">%1$s: this Android version cannot say. Test it in airplane mode.</string>
+    <string name="pack_download">Download %1$s</string>
 </resources>

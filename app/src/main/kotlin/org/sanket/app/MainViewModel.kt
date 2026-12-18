@@ -20,6 +20,7 @@ import org.sanket.app.relay.hold
 import org.sanket.app.relay.ownReports
 import org.sanket.app.trust.nowMinutes
 import org.sanket.app.relay.nextSequence
+import org.sanket.app.voice.SpeechLanguage
 import org.sanket.core.SosDraft
 import org.sanket.core.protocol.Ack
 import org.sanket.core.protocol.AckStatus
@@ -33,6 +34,7 @@ import org.sanket.core.trust.ResponderCard
 sealed interface Screen {
     data object Home : Screen
     data object Type : Screen
+    data object Speak : Screen
 
     /** [updating] is the incident being edited, or null for a new SOS. */
     data class Confirm(val updating: Int?) : Screen
@@ -62,6 +64,7 @@ class Saved(
 class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val app = application as SanketApp
     val node = app.node
+    private val preferences = application.getSharedPreferences("choices", 0)
     val trust = app.trust
 
     val saved: StateFlow<Saved> = combine(node.frames, trust.state) { rows, trusted ->
@@ -75,6 +78,28 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     var typed by mutableStateOf("")
     var draft by mutableStateOf(SosDraft())
     private var understood: String? = null
+
+    var speechLanguage by mutableStateOf(
+        SpeechLanguage.entries.getOrElse(preferences.getInt("speech", 0)) { SpeechLanguage.HINDI },
+    )
+        private set
+
+    fun chooseSpeech(language: SpeechLanguage) {
+        speechLanguage = language
+        preferences.edit().putInt("speech", language.ordinal).apply()
+    }
+
+    fun startSpeaking() {
+        draft = SosDraft()
+        understood = null
+        screen = Screen.Speak
+    }
+
+    /** Spoken words go through the same rules as typed ones, then to the confirm screen. */
+    fun heard(text: String) {
+        typed = text
+        confirmTyped()
+    }
 
     fun startTyping() {
         typed = ""
@@ -114,8 +139,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         app.scope.launch { node.send(outgoing.messages) }
         openStatus(outgoing.incidentId)
     }
-
-    private val preferences = application.getSharedPreferences("responder", 0)
 
     /** Which requests this responder looks at. A view filter only. */
     var team by mutableStateOf(Team.entries.getOrElse(preferences.getInt("team", 0)) { Team.ALL })

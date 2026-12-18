@@ -59,7 +59,10 @@ fun ConfirmScreen(
     onBack: () -> Unit,
 ) = Page(
     onBack = onBack,
-    bottom = { SendButton(stringResource(if (isUpdate) R.string.send_update else R.string.send_sos), onSend) },
+    bottom = {
+        ReadAloudButton(draft)
+        SendButton(stringResource(if (isUpdate) R.string.send_update else R.string.send_sos), onSend)
+    },
 ) {
     Title(stringResource(if (isUpdate) R.string.confirm_update_title else R.string.confirm_title))
     if (!isUpdate) Quiet(stringResource(R.string.confirm_help))

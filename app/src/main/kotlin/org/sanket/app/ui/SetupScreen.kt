@@ -63,6 +63,7 @@ fun SetupScreen(
         }
     }
     ListPanel(trust, now, onScan)
+    SpeechPacksPanel()
     ResponderPanel(trust, now, onShowMyCard)
     CoordinatorPanel(trust, now, onScan, onEnrolThisPhone, onRemove, onShowList)
 }

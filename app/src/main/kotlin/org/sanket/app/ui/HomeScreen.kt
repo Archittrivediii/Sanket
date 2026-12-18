@@ -16,6 +16,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.Row
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -56,6 +57,7 @@ fun HomeScreen(
     now: Long,
     onHeld: () -> Unit,
     onType: () -> Unit,
+    onSpeak: () -> Unit,
     onOpen: (OwnReport) -> Unit,
     onCall: () -> Unit,
     onSetup: () -> Unit,
@@ -66,7 +68,10 @@ fun HomeScreen(
         if (openRequests != null) {
             NextButton(pluralStringResource(R.plurals.open_requests, openRequests, openRequests), onRequests)
         }
-        OtherButton(stringResource(R.string.type_details), onClick = onType)
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            OtherButton(stringResource(R.string.speak), Modifier.weight(1f), onSpeak)
+            OtherButton(stringResource(R.string.type), Modifier.weight(1f), onType)
+        }
         OtherButton(stringResource(R.string.call_112), onClick = onCall)
     },
 ) {

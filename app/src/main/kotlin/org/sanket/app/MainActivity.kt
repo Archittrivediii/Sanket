@@ -36,6 +36,7 @@ import org.sanket.app.ui.RequestsScreen
 import org.sanket.app.ui.SanketTheme
 import org.sanket.app.ui.ScanScreen
 import org.sanket.app.ui.SetupScreen
+import org.sanket.app.ui.SpeakScreen
 import org.sanket.app.ui.StatusScreen
 import org.sanket.app.ui.TypeScreen
 import org.sanket.mesh.BleTransport
@@ -105,11 +106,19 @@ class MainActivity : ComponentActivity() {
                     if (!radio.allowed) allow()
                 },
                 onType = model::startTyping,
+                onSpeak = model::startSpeaking,
                 onOpen = { model.openStatus(it.sos.incidentId) },
                 onCall = ::dial112,
                 onSetup = model::openSetup,
                 openRequests = if (maySee) requests.count { !it.isResolved } else null,
                 onRequests = model::openRequests,
+            )
+            Screen.Speak -> SpeakScreen(
+                language = model.speechLanguage,
+                onLanguage = model::chooseSpeech,
+                onHeard = model::heard,
+                onType = model::startTyping,
+                onBack = model::back,
             )
             Screen.Type -> TypeScreen(model.typed, { model.typed = it }, model::confirmTyped, model::back)
             is Screen.Confirm -> ConfirmScreen(
