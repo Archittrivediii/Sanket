@@ -44,6 +44,7 @@ sealed interface Screen {
     data class Confirm(val updating: Int?) : Screen
     data class Status(val incidentId: Int) : Screen
     data object Setup : Screen
+    data object Ready : Screen
     data object Requests : Screen
     data class Scan(val purpose: ScanPurpose) : Screen
 
@@ -230,6 +231,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     var setupMessage by mutableStateOf<SetupMessage?>(null)
         private set
+
+    fun openReady() {
+        screen = Screen.Ready
+    }
 
     fun openSetup() {
         setupMessage = null

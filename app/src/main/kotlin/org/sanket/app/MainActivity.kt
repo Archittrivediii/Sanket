@@ -1,5 +1,12 @@
 package org.sanket.app
 
+import org.sanket.app.ui.Readiness
+import org.sanket.app.ui.ReadyScreen
+import org.sanket.app.ui.ReadyActions
+import androidx.compose.runtime.mutableIntStateOf
+import android.os.PowerManager
+import android.content.pm.PackageManager
+import android.annotation.SuppressLint
 import android.Manifest
 import android.content.ActivityNotFoundException
 import android.content.Intent
@@ -67,6 +74,7 @@ class MainActivity : ComponentActivity() {
         super.onResume()
         startRelay()
         model.position.refresh()
+        permissionTick++
     }
 
     private fun startRelay() {
@@ -95,6 +103,21 @@ class MainActivity : ComponentActivity() {
         val notice = @Composable { RadioNotice(radio, mustUseSettings, ::allow, ::openBluetoothSettings) }
 
         val position by model.position.fix.collectAsState()
+        val aiState by model.assistant.state.collectAsState()
+        val readiness = remember(now, radio, position, aiState, trust, permissionTick) {
+            Readiness(
+                radio = radio,
+                notificationsAllowed = Build.VERSION.SDK_INT < 33 || granted(Manifest.permission.POST_NOTIFICATIONS),
+                batteryExempt = getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(packageName),
+                locationAllowed = model.position.isAllowed,
+                position = position,
+                microphoneAllowed = granted(Manifest.permission.RECORD_AUDIO),
+                responderList = trust.validList(minutes)?.let {
+                    resources.getQuantityString(R.plurals.list_loaded, it.responders.size, it.responders.size)
+                },
+                ai = aiState,
+            )
+        }
         LaunchedEffect(model.screen) { locationAllowed = model.position.isAllowed }
         BackHandler(enabled = model.screen != Screen.Home) { model.back() }
         when (val screen = model.screen) {
@@ -116,7 +139,10 @@ class MainActivity : ComponentActivity() {
                 onSetup = model::openSetup,
                 openRequests = if (maySee) requests.count { !it.isResolved } else null,
                 onRequests = model::openRequests,
+                toFix = readiness.toFix,
+                onReady = model::openReady,
             )
+            Screen.Ready -> ReadyScreen(readiness, now, readyActions, model::back)
             Screen.Speak -> SpeakScreen(
                 language = model.speechLanguage,
                 onLanguage = model::chooseSpeech,
@@ -188,7 +214,7 @@ class MainActivity : ComponentActivity() {
         }
         val notifications =
             if (Build.VERSION.SDK_INT >= 33) listOf(Manifest.permission.POST_NOTIFICATIONS) else emptyList()
-        ask.launch((BleTransport.PERMISSIONS + LastPosition.PERMISSIONS + notifications).toTypedArray())
+        ask.launch((BleTransport.PERMISSIONS + notifications).toTypedArray()) // location has its own button: no extra question in an emergency
     }
 
     /** Location is never needed to send; this only lets the SOS carry a position. */
@@ -214,6 +240,38 @@ class MainActivity : ComponentActivity() {
         open(Intent(Intent.ACTION_VIEW, Uri.parse("geo:$latitude,$longitude?q=$latitude,$longitude(SOS)")))
 
     private fun openBluetoothSettings() = open(Intent(Settings.ACTION_BLUETOOTH_SETTINGS))
+
+    /** Bumped whenever a permission answer or a return to the app may have changed what is ready. */
+    private var permissionTick by mutableIntStateOf(0)
+
+    private fun granted(permission: String) = checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED
+
+    private val askOne = registerForActivityResult(RequestMultiplePermissions()) { answers ->
+        permissionTick++
+        // Once Android stops asking, only the app's settings screen can change it.
+        if (answers.any { (name, yes) -> !yes && !shouldShowRequestPermissionRationale(name) }) openAppSettings()
+    }
+
+    private fun openAppSettings() =
+        open(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null)))
+
+    @SuppressLint("BatteryLife") // a relay that Android puts to sleep stops passing SOS messages on
+    private fun exemptBattery() =
+        open(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:$packageName")))
+
+    private val readyActions by lazy {
+        ReadyActions(
+            allowNearby = ::allow,
+            turnOnBluetooth = ::openBluetoothSettings,
+            allowNotifications = {
+                if (Build.VERSION.SDK_INT >= 33) askOne.launch(arrayOf(Manifest.permission.POST_NOTIFICATIONS))
+            },
+            exemptBattery = ::exemptBattery,
+            allowLocation = ::allowLocation,
+            allowMicrophone = { askOne.launch(arrayOf(Manifest.permission.RECORD_AUDIO)) },
+            openSetup = model::openSetup,
+        )
+    }
 
     /** Fills in the number and leaves the person to press call. */
     private fun dial112() = open(Intent(Intent.ACTION_DIAL, Uri.parse("tel:112")))

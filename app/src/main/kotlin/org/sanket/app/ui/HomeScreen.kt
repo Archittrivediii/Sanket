@@ -63,6 +63,8 @@ fun HomeScreen(
     onSetup: () -> Unit,
     openRequests: Int?,
     onRequests: () -> Unit,
+    toFix: Int = 0,
+    onReady: () -> Unit = {},
 ) = Page(
     bottom = {
         if (openRequests != null) {
@@ -99,6 +101,12 @@ fun HomeScreen(
         }
     }
     if (carrying > 0) Quiet(pluralStringResource(R.plurals.carrying, carrying, carrying))
+    TextButton(onReady, Modifier.heightIn(min = 48.dp)) {
+        Text(
+            if (toFix == 0) stringResource(R.string.ready_home_ok) else pluralStringResource(R.plurals.ready_home_fix, toFix, toFix),
+            color = if (toFix == 0) MaterialTheme.colorScheme.onSurfaceVariant else Warning,
+        )
+    }
     TextButton(onSetup, Modifier.heightIn(min = 48.dp)) {
         Text(stringResource(R.string.open_setup), color = MaterialTheme.colorScheme.onSurfaceVariant)
     }

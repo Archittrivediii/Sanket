@@ -1,5 +1,6 @@
 package org.sanket.app.voice
 
+import androidx.annotation.RequiresApi
 import android.content.Context
 import android.content.Intent
 import android.os.Build
@@ -139,6 +140,7 @@ class Voice(private val context: Context) {
         else -> VoiceProblem.OTHER
     }
 
+    @RequiresApi(33) // only called from the Android 13 callback in packState
     private fun stateOf(support: RecognitionSupport, language: SpeechLanguage): PackState {
         fun List<String>.has() = any { it.equals(language.tag, ignoreCase = true) || it.startsWith(language.tag.take(2)) }
         return when {

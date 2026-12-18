@@ -36,7 +36,7 @@ class RelayService : Service() {
     override fun onCreate() {
         super.onCreate()
         notifications.createNotificationChannel(
-            NotificationChannel(CHANNEL, "Relaying", NotificationManager.IMPORTANCE_LOW),
+            NotificationChannel(CHANNEL, getString(R.string.notify_channel), NotificationManager.IMPORTANCE_LOW),
         )
         // The repeat timers stop when the processor sleeps.
         wakeLock = getSystemService(PowerManager::class.java)
@@ -69,13 +69,15 @@ class RelayService : Service() {
 
     private fun notification(status: RadioStatus): Notification {
         val open = packageManager.getLaunchIntentForPackage(packageName)
-        val text = when (status) {
-            RadioStatus.LISTENING, RadioStatus.STOPPED -> "Listening for SOS messages and passing them on"
-            RadioStatus.BLUETOOTH_OFF -> "Bluetooth is off. Turn it on to relay."
-            RadioStatus.NEEDS_PERMISSION -> "Open Sanket and allow Nearby devices"
-            RadioStatus.SCAN_FAILED -> "Listening failed. Trying again."
-            RadioStatus.UNSUPPORTED -> "This phone cannot relay"
-        }
+        val text = getString(
+            when (status) {
+                RadioStatus.LISTENING, RadioStatus.STOPPED -> R.string.notify_listening
+                RadioStatus.BLUETOOTH_OFF -> R.string.notify_bluetooth_off
+                RadioStatus.NEEDS_PERMISSION -> R.string.notify_permission
+                RadioStatus.SCAN_FAILED -> R.string.radio_failed
+                RadioStatus.UNSUPPORTED -> R.string.notify_unsupported
+            },
+        )
         return Notification.Builder(this, CHANNEL)
             .setSmallIcon(R.drawable.ic_relay)
             .setContentTitle("Sanket")

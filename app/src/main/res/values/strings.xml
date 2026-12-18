@@ -296,4 +296,44 @@
     <string name="dir_sw">south-west</string>
     <string name="dir_w">west</string>
     <string name="dir_nw">north-west</string>
+
+    <!-- Readiness check -->
+    <string name="ready_home_ok">This phone is ready. Check again</string>
+    <plurals name="ready_home_fix">
+        <item quantity="one">Ready check: %d thing to fix</item>
+        <item quantity="other">Ready check: %d things to fix</item>
+    </plurals>
+    <string name="ready_title">Is this phone ready?</string>
+    <string name="ready_explain">Do this before a disaster, while you still have signal. An SOS can still be sent even if some items are not ready.</string>
+    <string name="ready_needed">Needed to send and pass on SOS</string>
+    <string name="ready_optional">Helpful, but not needed</string>
+    <string name="ready_optional_explain">An SOS is never stopped because one of these is missing.</string>
+    <string name="ready_mark">Ready</string>
+    <string name="fix_mark">Fix</string>
+    <string name="ready_ok">Ready.</string>
+    <string name="ready_checking">Checking…</string>
+    <string name="ready_nearby">Nearby devices</string>
+    <string name="ready_nearby_why">Needed to send your SOS by Bluetooth, and to pass on other people’s. Sanket uses it for nothing else.</string>
+    <string name="ready_bluetooth">Bluetooth</string>
+    <string name="ready_notifications">Notification</string>
+    <string name="ready_notifications_why">Android needs a visible notification so Sanket can keep passing on SOS messages when the app is closed.</string>
+    <string name="ready_battery">Battery saver exemption</string>
+    <string name="ready_battery_why">Without it, the phone may put Sanket to sleep and stop passing on SOS messages. It uses little battery.</string>
+    <string name="ready_position">Saved position</string>
+    <string name="ready_position_not_allowed">Location is not allowed, so no position is sent with your SOS. Your place description still goes.</string>
+    <string name="ready_position_none">No position saved yet. Turn on Location and stand outside for a minute.</string>
+    <string name="ready_position_saved">Saved %1$s. It is sent with your SOS.</string>
+    <string name="ready_microphone">Microphone</string>
+    <string name="ready_microphone_why">Only needed to speak your SOS. You can always type it instead.</string>
+    <string name="ready_speech_none">No offline speech pack yet. You can still type.</string>
+    <string name="ready_speech_some">Ready offline: %1$s</string>
+    <string name="ready_list_none">No responder list. Replies cannot be checked until you scan one.</string>
+    <string name="language_app">Language of this app</string>
+    <string name="language_follows_phone">This app uses the phone’s language, English or Hindi. Change it in the phone’s settings.</string>
+    <!-- Relay notification -->
+    <string name="notify_channel">Passing on SOS</string>
+    <string name="notify_listening">Listening for SOS messages and passing them on</string>
+    <string name="notify_bluetooth_off">Bluetooth is off. Turn it on to pass on SOS messages.</string>
+    <string name="notify_permission">Open Sanket and allow Nearby devices</string>
+    <string name="notify_unsupported">This phone cannot pass on SOS messages</string>
 </resources>

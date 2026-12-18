@@ -1,5 +1,7 @@
 package org.sanket.app.ui
 
+import java.util.Locale
+import androidx.compose.ui.platform.LocalConfiguration
 import android.Manifest
 import android.content.pm.PackageManager
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -144,7 +146,10 @@ fun ReadAloudButton(draft: SosDraft) {
     val reader = remember { ReadAloud(context) }
     DisposableEffect(Unit) { onDispose { reader.close() } }
     val text = spoken(draft)
-    OtherButton(stringResource(R.string.read_aloud)) { reader.say(text) }
+    // Read in the app's language: Hindi labels with the Hindi voice, if the phone has one.
+    val hindi = LocalConfiguration.current.locales[0].language == "hi"
+    val voice = Locale.forLanguageTag(if (hindi) "hi-IN" else "en-IN")
+    OtherButton(stringResource(R.string.read_aloud)) { reader.say(text, voice) }
 }
 
 @Composable
@@ -160,7 +165,7 @@ private fun spoken(draft: SosDraft): String {
     return parts.joinToString(". ") + "."
 }
 
-private val SpeechLanguage.label
+internal val SpeechLanguage.label
     get() = when (this) {
         SpeechLanguage.HINDI -> R.string.language_hindi
         SpeechLanguage.ENGLISH -> R.string.language_english

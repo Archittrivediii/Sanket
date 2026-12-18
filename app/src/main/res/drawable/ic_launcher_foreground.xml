@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A phone sending out waves: Sanket passes an SOS from phone to phone. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- the phone -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M46,40h16a3,3 0,0 1,3 3v26a3,3 0,0 1,-3 3h-16a3,3 0,0 1,-3 -3v-26a3,3 0,0 1,3 -3z" />
+    <path
+        android:fillColor="#D32F2F"
+        android:pathData="M48,45h12v18h-12z" />
+    <!-- waves on both sides -->
+    <path
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="3.5"
+        android:strokeLineCap="round"
+        android:pathData="M37,47a12,12 0,0 0,0 14M71,47a12,12 0,0 1,0 14M31,42a20,20 0,0 0,0 24M77,42a20,20 0,0 1,0 24" />
+</vector>
