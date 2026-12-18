@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
+    <!-- Added by a camera library. Sanket makes no internet calls, so it is removed. -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" tools:node="remove" />
     <!-- Only to read enrolment QR codes. -->
     <uses-permission android:name="android.permission.CAMERA" />
     <!-- Only for speaking an SOS. Recognition runs on the phone; no audio leaves it. -->

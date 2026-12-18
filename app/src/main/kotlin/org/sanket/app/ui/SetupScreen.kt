@@ -10,9 +10,11 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.Switch
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -27,6 +29,8 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.core.content.ContextCompat
 import org.sanket.app.CodeKind
 import org.sanket.app.R
+import org.sanket.app.SanketApp
+import org.sanket.app.ai.AiState
 import org.sanket.app.ScanPurpose
 import org.sanket.app.SetupMessage
 import org.sanket.app.trust.QrCode
@@ -64,6 +68,7 @@ fun SetupScreen(
     }
     ListPanel(trust, now, onScan)
     SpeechPacksPanel()
+    AiPanel()
     ResponderPanel(trust, now, onShowMyCard)
     CoordinatorPanel(trust, now, onScan, onEnrolThisPhone, onRemove, onShowList)
 }
@@ -144,6 +149,39 @@ private fun CoordinatorPanel(
         OtherButton(stringResource(R.string.coordinator_show_list), onClick = onShowList)
         Quiet(stringResource(R.string.coordinator_list_explain))
     }
+}
+
+/** The on-device model: whether it is in this app, the on/off switch, and how the last run went. */
+@Composable
+private fun AiPanel() = Panel {
+    val assistant = (LocalContext.current.applicationContext as SanketApp).assistant
+    val state by assistant.state.collectAsState()
+    val last by assistant.lastRun.collectAsState()
+    Section(stringResource(R.string.ai_title))
+    Quiet(stringResource(R.string.ai_explain))
+    Text(
+        stringResource(
+            when (state) {
+                AiState.NOT_IN_APP -> R.string.ai_not_in_app
+                AiState.OFF -> R.string.ai_off
+                AiState.NOT_LOADED -> R.string.ai_not_loaded
+                AiState.PREPARING -> R.string.ai_preparing
+                AiState.READY -> R.string.ai_ready
+                AiState.FAILED -> R.string.ai_failed
+            },
+        ),
+        color = if (state == AiState.FAILED) Warning else MaterialTheme.colorScheme.onSurface,
+    )
+    if (state != AiState.NOT_IN_APP) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(stringResource(R.string.ai_use), Modifier.weight(1f))
+            Switch(checked = state != AiState.OFF, onCheckedChange = assistant::setEnabled)
+        }
+    }
+    last?.let {
+        Quiet(stringResource(if (it.valid) R.string.ai_last_run else R.string.ai_last_run_dropped, it.millis / 1000.0, it.memoryMb))
+    }
+    Quiet(stringResource(R.string.ai_terms))
 }
 
 @Composable

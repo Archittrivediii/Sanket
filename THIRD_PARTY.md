@@ -13,9 +13,10 @@ Every library, model and tool used by Sanket. Add a row in the same commit that 
 | [kotlinx.coroutines](https://github.com/Kotlin/kotlinx.coroutines) | 1.11.0 | Apache 2.0 | Background work and message streams |
 | [Bouncy Castle](https://www.bouncycastle.org) `bcprov-jdk18on` | 1.87 | Bouncy Castle Licence (MIT style) | Ed25519 signatures |
 | [AndroidX CameraX](https://developer.android.com/jetpack/androidx/releases/camera) `camera-camera2`, `camera-lifecycle`, `camera-view` | 1.7.0 | Apache 2.0 | Camera preview for scanning enrolment QR codes |
+| [LiteRT-LM](https://github.com/google-ai-edge/LiteRT-LM) `litertlm-android` | 0.21.0 | Apache 2.0 | Running the AI model on the phone |
 | [ZXing](https://github.com/zxing/zxing) `core` | 3.5.4 | Apache 2.0 | Making and reading QR codes, in the app and in `:tools` |
 
-These also bring in other AndroidX, Kotlin and kotlinx libraries, Guava ListenableFuture, JSpecify and JetBrains annotations, all Apache 2.0.
+These also bring in other AndroidX, Kotlin and kotlinx libraries, Media3, LiteRT, Gson, Guava ListenableFuture, JSpecify and JetBrains annotations, all Apache 2.0.
 
 ## Build and test only
 
@@ -29,4 +30,8 @@ These also bring in other AndroidX, Kotlin and kotlinx libraries, Guava Listenab
 
 ## Models
 
-None yet.
+| Name | File | Licence | Used for |
+| --- | --- | --- | --- |
+| [Gemma 3 1B instruction-tuned](https://huggingface.co/litert-community/Gemma3-1B-IT), 4-bit, by Google | `gemma3-1b-it-int4.litertlm`, 584 MB | [Gemma Terms of Use](https://ai.google.dev/gemma/terms) and [Prohibited Use Policy](https://ai.google.dev/gemma/prohibited_use_policy) | Suggesting SOS details the rules missed. Packed inside the APK; never committed |
+
+Gemma is provided under and subject to the Gemma Terms of Use found at ai.google.dev/gemma/terms. The app shows this notice on its Setup screen. Anyone who passes the APK on must keep the notice and the use restrictions.

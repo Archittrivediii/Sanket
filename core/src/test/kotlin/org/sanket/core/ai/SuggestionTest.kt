@@ -1,0 +1,102 @@
+package org.sanket.core.ai
+
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
+import org.sanket.core.SosDraft
+import org.sanket.core.protocol.Flag
+import org.sanket.core.protocol.Need
+
+class SuggestionTest {
+    private val example = """{"needs":["rescue","medical"],"affected":3,"injured":1,"flags":[],"floor":3,"place":null}"""
+
+    @Test
+    fun `the documented example is read exactly`() {
+        val ai = AiReply.parse(example)!!
+        assertEquals(setOf(Need.RESCUE, Need.MEDICAL), ai.needs)
+        assertEquals(3, ai.affected)
+        assertEquals(1, ai.injured)
+        assertEquals(emptySet<Flag>(), ai.flags)
+        assertEquals(3, ai.floor)
+        assertNull(ai.place)
+    }
+
+    @Test
+    fun `code fences and spaces around the JSON are allowed`() {
+        val fenced = "```json\n{ \"needs\" : [\"water\"], \"affected\": null, \"injured\": 0, \"flags\": [\"elderly\", \"oxygen\"], \"floor\": null, \"place\": \"Shiv Mandir\" }\n```"
+        val ai = AiReply.parse(fenced)!!
+        assertEquals(setOf(Need.WATER), ai.needs)
+        assertEquals(setOf(Flag.ELDERLY, Flag.OXYGEN), ai.flags)
+        assertEquals("Shiv Mandir", ai.place)
+    }
+
+    @Test
+    fun `anything that is not exactly the format is dropped`() {
+        val bad = listOf(
+            "",
+            "Sure! Here is the JSON: $example",
+            """{"needs":["rescue"]}""", // keys missing
+            example.dropLast(1) + ""","urgency":"critical"}""", // AI may never set urgency
+            example.replace("\"rescue\"", "\"helicopter\""), // unknown need
+            example.replace("\"rescue\"", "\"safe\""), // the AI may not report someone safe
+            example.replace("\"affected\":3", "\"affected\":\"3\""), // wrong type
+            example.replace("\"affected\":3", "\"affected\":-1"),
+            example.replace("\"injured\":1", "\"injured\":500"),
+            example.replace("\"floor\":3", "\"floor\":3.5"),
+            example.replace("\"flags\":[]", "\"flags\":[\"cancer\"]"),
+            example.replace("\"place\":null", "\"place\":\"${"x".repeat(200)}\""),
+            "$example $example",
+            """{"needs":["rescue","medical"],"affected":3,"injured":1,"flags":[],"floor":3,"place":null,}""",
+        )
+        bad.forEach { assertNull(AiReply.parse(it), it) }
+    }
+
+    @Test
+    fun `the AI only suggests what the rules and the person do not already have`() {
+        val rules = SosDraft(setOf(Need.RESCUE), setOf(Flag.ELDERLY), affected = 3, injured = 0, floor = null, place = "")
+        val ai = AiReply(
+            needs = setOf(Need.RESCUE, Need.WATER),
+            affected = 5, // the rules already found 3: never changed
+            injured = 2,
+            flags = setOf(Flag.ELDERLY, Flag.INSULIN),
+            floor = 2,
+            place = "Near the school",
+        )
+        val suggested = Suggestions.from(rules, ai)
+        assertEquals(setOf(Need.WATER), suggested.needs)
+        assertEquals(setOf(Flag.INSULIN), suggested.flags)
+        assertNull(suggested.affected)
+        assertEquals(2, suggested.injured)
+        assertEquals(2, suggested.floor)
+        assertEquals("Near the school", suggested.place)
+    }
+
+    @Test
+    fun `suggestions are added only when the person taps them, and never remove anything`() {
+        val rules = SosDraft(setOf(Need.RESCUE), affected = 3, injured = 1)
+        val suggested = Suggestions(needs = setOf(Need.WATER), flags = setOf(Flag.INFANT), injured = null, affected = null, floor = 4, place = null)
+        val accepted = suggested.acceptNeed(rules, Need.WATER).let { suggested.acceptFloor(it) }
+        assertEquals(setOf(Need.RESCUE, Need.WATER), accepted.needs)
+        assertEquals(3, accepted.affected)
+        assertEquals(1, accepted.injured)
+        assertEquals(4, accepted.floor)
+        assertTrue(Suggestions.from(rules, AiReply(emptySet(), null, 0, emptySet(), null, null)).isEmpty)
+    }
+
+    @Test
+    fun `a suggested injured count never makes people fewer than the injured`() {
+        val rules = SosDraft(setOf(Need.RESCUE), affected = 2, injured = 0)
+        val suggested = Suggestions.from(rules, AiReply(emptySet(), null, 4, emptySet(), null, null))
+        val accepted = suggested.acceptInjured(rules)
+        assertEquals(4, accepted.injured)
+        assertTrue(accepted.affected!! >= 4)
+    }
+
+    @Test
+    fun `the prompt holds the person's words and the exact format`() {
+        val prompt = Prompt.build("teesri manzil pe 3 log")
+        assertTrue("teesri manzil pe 3 log" in prompt)
+        assertTrue("\"needs\"" in prompt && "\"place\"" in prompt)
+    }
+}

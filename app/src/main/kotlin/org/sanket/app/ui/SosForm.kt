@@ -26,6 +26,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import org.sanket.app.R
 import org.sanket.core.SosDraft
+import org.sanket.core.ai.Suggestions
 import org.sanket.core.protocol.Flag
 import org.sanket.core.protocol.Need
 import org.sanket.core.protocol.PlaceText
@@ -57,6 +58,9 @@ fun ConfirmScreen(
     onChange: (SosDraft) -> Unit,
     onSend: () -> Unit,
     onBack: () -> Unit,
+    suggestions: Suggestions = Suggestions(),
+    thinking: Boolean = false,
+    onAccept: ((Suggestions, SosDraft) -> SosDraft) -> Unit = {},
 ) = Page(
     onBack = onBack,
     bottom = {
@@ -66,6 +70,7 @@ fun ConfirmScreen(
 ) {
     Title(stringResource(if (isUpdate) R.string.confirm_update_title else R.string.confirm_title))
     if (!isUpdate) Quiet(stringResource(R.string.confirm_help))
+    SuggestionPanel(draft, suggestions, thinking, onAccept)
 
     Section(stringResource(R.string.needs_title))
     // "I am safe" has its own button on the status screen. It is shown here only if the text said so.
@@ -163,6 +168,45 @@ private fun fieldColors() = MaterialTheme.colorScheme.let {
 
 @Composable
 internal fun count(people: Int) = if (people >= 15) stringResource(R.string.fifteen_or_more) else people.toString()
+
+/** AI suggestions, marked as such. Each is added only when tapped, and none can remove anything. */
+@Composable
+private fun SuggestionPanel(
+    draft: SosDraft,
+    suggestions: Suggestions,
+    thinking: Boolean,
+    onAccept: ((Suggestions, SosDraft) -> SosDraft) -> Unit,
+) {
+    val needs = suggestions.needs - draft.needs
+    val flags = suggestions.flags - draft.flags
+    val affected = suggestions.affected?.takeIf { draft.affected == null }
+    val injured = suggestions.injured?.takeIf { draft.injured == 0 }
+    val floor = suggestions.floor?.takeIf { draft.floor == null }
+    val place = suggestions.place?.takeIf { draft.place.isBlank() }
+    val any = needs.isNotEmpty() || flags.isNotEmpty() || affected != null || injured != null || floor != null || place != null
+    if (thinking && !any) Quiet(stringResource(R.string.ai_thinking))
+    if (!any) return
+    Panel {
+        Section(stringResource(R.string.ai_suggested))
+        Quiet(stringResource(R.string.ai_suggested_help))
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            needs.forEach { need -> Suggested(stringResource(need.label)) { onAccept { s, d -> s.acceptNeed(d, need) } } }
+            flags.forEach { flag -> Suggested(stringResource(flag.label)) { onAccept { s, d -> s.acceptFlag(d, flag) } } }
+            affected?.let { Suggested(stringResource(R.string.detail, stringResource(R.string.people), count(it))) { onAccept { s, d -> s.acceptAffected(d) } } }
+            injured?.let { Suggested(stringResource(R.string.detail, stringResource(R.string.injured), count(it))) { onAccept { s, d -> s.acceptInjured(d) } } }
+            floor?.let { Suggested(stringResource(R.string.detail, stringResource(R.string.floor), floorName(it))) { onAccept { s, d -> s.acceptFloor(d) } } }
+            place?.let { Suggested(stringResource(R.string.detail, stringResource(R.string.place), it)) { onAccept { s, d -> s.acceptPlace(d) } } }
+        }
+    }
+}
+
+@Composable
+private fun Suggested(label: String, onClick: () -> Unit) = FilterChip(
+    selected = false,
+    onClick = onClick,
+    label = { Text("+ $label  (${stringResource(R.string.ai_mark)})", style = MaterialTheme.typography.bodyLarge) },
+    modifier = Modifier.heightIn(min = 48.dp),
+)
 
 @Composable
 internal fun floorName(floor: Int?) = when {

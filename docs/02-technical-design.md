@@ -63,7 +63,7 @@ The relay runs as a `connectedDevice` foreground service. It keeps the processor
 
 1. Rules always run first, on typed or spoken text. They match English, Hinglish and Devanagari keywords, number words and negation such as "koi fasa nahi".
 2. If the model is ready, it returns fixed-format JSON within 5 seconds. Anything late or invalid is dropped.
-3. The model may add chips, marked "suggested". It may not remove what the rules found.
+3. The model may add chips, marked "suggested". The person must tap one to add it. It may not remove or change what the rules found, and it may never suggest "reports safe".
 4. The survivor edits and confirms. Only confirmed values are sent.
 
 ```json

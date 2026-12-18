@@ -243,4 +243,22 @@
     <string name="pack_not_available">%1$s: this phone has no offline pack. Typing still works.</string>
     <string name="pack_unknown">%1$s: this Android version cannot say. Test it in airplane mode.</string>
     <string name="pack_download">Download %1$s</string>
+
+    <!-- On-device AI -->
+    <string name="ai_thinking">The AI on this phone is checking for anything missed…</string>
+    <string name="ai_suggested">Suggested by AI</string>
+    <string name="ai_suggested_help">The AI on this phone thinks you may have meant these. Tap one to add it. Nothing is added unless you tap.</string>
+    <string name="ai_mark">AI</string>
+    <string name="ai_title">AI suggestions</string>
+    <string name="ai_explain">A small AI model (Gemma) runs only on this phone, with no internet. It may suggest details the rules missed. It never decides urgency and never removes anything.</string>
+    <string name="ai_not_in_app">This copy of the app has no AI model. The rules still fill in the form.</string>
+    <string name="ai_off">Off. The rules still fill in the form.</string>
+    <string name="ai_not_loaded">Ready to load when you describe an SOS.</string>
+    <string name="ai_preparing">Preparing the model… The first time takes longer.</string>
+    <string name="ai_ready">Loaded and ready.</string>
+    <string name="ai_failed">The model could not run on this phone, perhaps for lack of memory or space. The rules still work.</string>
+    <string name="ai_use">Use AI suggestions</string>
+    <string name="ai_last_run">Last run: %1$.1f seconds, app memory %2$d MB.</string>
+    <string name="ai_last_run_dropped">Last run: %1$.1f seconds, app memory %2$d MB. Its answer was not in the right format, so it was dropped.</string>
+    <string name="ai_terms">Gemma is provided under and subject to the Gemma Terms of Use found at ai.google.dev/gemma/terms.</string>
 </resources>

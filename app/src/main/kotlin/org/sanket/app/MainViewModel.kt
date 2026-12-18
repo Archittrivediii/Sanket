@@ -22,6 +22,10 @@ import org.sanket.app.trust.nowMinutes
 import org.sanket.app.relay.nextSequence
 import org.sanket.app.voice.SpeechLanguage
 import org.sanket.core.SosDraft
+import org.sanket.core.ai.Suggestions
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
+import android.util.Log
 import org.sanket.core.protocol.Ack
 import org.sanket.core.protocol.AckStatus
 import org.sanket.core.responder.Incident
@@ -90,6 +94,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun startSpeaking() {
+        assistant.warmUp()
         draft = SosDraft()
         understood = null
         screen = Screen.Speak
@@ -102,6 +107,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun startTyping() {
+        assistant.warmUp()
         typed = ""
         draft = SosDraft()
         understood = null
@@ -110,9 +116,49 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     /** Reads the text again only if it changed, so going back and forth keeps the person's edits. */
     fun confirmTyped() {
-        if (typed != understood) draft = SosDraft.from(typed).copy(place = draft.place)
+        if (typed != understood) {
+            draft = SosDraft.from(typed).copy(place = draft.place)
+            askAssistant(typed, draft)
+        }
         understood = typed
         screen = Screen.Confirm(updating = null)
+    }
+
+    val assistant = app.assistant
+
+    /** Additions the model suggests. The person must tap each one; nothing is added on its own. */
+    var suggestions by mutableStateOf(Suggestions())
+        private set
+    var thinking by mutableStateOf(false)
+        private set
+    private var asking: Job? = null
+
+    private fun askAssistant(text: String, rules: SosDraft) {
+        asking?.cancel()
+        suggestions = Suggestions()
+        asking = viewModelScope.launch {
+            thinking = true
+            try {
+                // The rules have already filled the form, so a slow, missing or broken model changes nothing.
+                assistant.suggest(text)?.let { suggestions = Suggestions.from(rules, it) }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.e("Sanket", "AI suggestion failed", e)
+            } finally {
+                thinking = false
+            }
+        }
+    }
+
+    fun acceptSuggestion(accept: (Suggestions, SosDraft) -> SosDraft) {
+        draft = accept(suggestions, draft)
+    }
+
+    private fun leaveSosScreens() {
+        asking?.cancel()
+        suggestions = Suggestions()
+        assistant.release()
     }
 
     fun openStatus(incidentId: Int) {
@@ -137,6 +183,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private fun send(draft: SosDraft, updating: Int?) {
         val outgoing = compose(draft, saved.value.own, updating, System.currentTimeMillis())
         app.scope.launch { node.send(outgoing.messages) }
+        leaveSosScreens()
         openStatus(outgoing.incidentId)
     }
 
@@ -245,5 +292,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             is Screen.Scan, is Screen.ShowCode -> Screen.Setup
             else -> Screen.Home
         }
+        if (screen == Screen.Home) leaveSosScreens()
     }
 }

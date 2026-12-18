@@ -1,3 +1,6 @@
+/** Gemma 3 1B, 4-bit, from https://huggingface.co/litert-community/Gemma3-1B-IT */
+val AI_MODEL = "gemma3-1b-it-int4.litertlm"
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
@@ -21,6 +24,15 @@ android {
 
     buildFeatures { compose = true }
 
+    // The AI model is never committed. If models/ holds it, it is packed into the APK uncompressed,
+    // so that every phone that installs the app has it. Without it, the app runs on the rules alone.
+    androidResources { noCompress += "litertlm" }
+    if (rootProject.file("models/$AI_MODEL").exists()) {
+        sourceSets.getByName("main").assets.directories.add(rootProject.file("models").path)
+    }
+    defaultConfig { buildConfigField("String", "AI_MODEL", "\"$AI_MODEL\"") }
+    buildFeatures { buildConfig = true }
+
     testOptions {
         unitTests.all { it.useJUnitPlatform() }
     }
@@ -43,6 +55,7 @@ dependencies {
     implementation(libs.camerax.lifecycle)
     implementation(libs.camerax.view)
     implementation(libs.zxing.core)
+    implementation(libs.litertlm.android)
     ksp(libs.androidx.room.compiler)
 
     testImplementation(libs.coroutines.test)

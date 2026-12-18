@@ -130,6 +130,9 @@ class MainActivity : ComponentActivity() {
                     if (!radio.allowed) allow()
                 },
                 onBack = model::back,
+                suggestions = model.suggestions,
+                thinking = model.thinking,
+                onAccept = model::acceptSuggestion,
             )
             is Screen.Status -> StatusScreen(
                 report = saved.own.find { it.sos.incidentId == screen.incidentId },
