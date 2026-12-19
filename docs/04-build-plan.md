@@ -53,8 +53,9 @@ Tasks marked **Claude Code** are coding work. Tasks marked **Team** need people 
   - Check: both reach the responder; an SOS still sends with neither.
 - [ ] **T17 (Claude Code): coordinator screen.** One simple list with possible-duplicate groups and Split.
   - Check: two reports of one building form one group, and can be split.
-- [ ] **T18 (Claude Code): readiness check and polish.** Readiness screen, clear permission prompts, large touch targets, dark theme, Hindi and English labels, and no crash when a permission is denied.
+- [x] **T18 (Claude Code): readiness check and polish.** Readiness screen, clear permission prompts, large touch targets, dark theme, Hindi and English labels, and no crash when a permission is denied.
   - Check (Team): someone outside the team sends an SOS without help.
+  - Result (team, 19 December, Motorola G85): an outsider sent an SOS without help in 10 to 15 seconds. The ready check, Hindi screens (checked by a Hindi speaker) and refusing every permission all passed. The phone had no Hindi voice, so Read aloud now falls back to English and says so.
 - [ ] **T19 (Team): outdoor filming.** Run the hop test at the measured distance and film it.
   - Check: one clean take of the full loop.
 
