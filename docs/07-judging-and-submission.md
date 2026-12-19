@@ -42,6 +42,24 @@ These are proposals to test, not facts. Never present a customer, price or partn
 | Factories, mines, campuses and large events | Emergency messaging where signal is weak or overloaded | Yearly fee per site |
 | Phone makers such as iQOO | A built-in emergency feature that sets their phones apart | Licence per model or per year |
 
+### Built into iQOO phones, an app everywhere else (team proposal, 19 December 2026)
+
+A proposal to pitch, not an agreement. iQOO has not been approached, and none of the built-in features below are built.
+
+The mesh works only where enough phones carry Sanket, and few people install an app before a disaster. Built into iQOO phones, every iQOO owner becomes a relay without doing anything. Every other Android phone gets the same app.
+
+Both use the same message format in `03-message-protocol.md`, so they form **one network, not two**: an iQOO phone and a phone with the app relay for each other.
+
+| | App (any Android phone) | Built into iQOO phones |
+| --- | --- | --- |
+| Who has it | Only people who installed it | Every iQOO phone, out of the box |
+| Background relaying | Battery savers can stop it | Never stopped, because the phone maker controls the system |
+| Battery | Scanning runs on the main processor | Can use the Bluetooth chip's own low-power scanning |
+| Starting an SOS | Open the app | Can be linked to the phone's emergency button |
+| Setup | Permissions and the ready check | Ready from day one |
+
+What to say: "We built the app. Here is how it could ship inside iQOO phones." Show it on slide 7 as one picture: iQOO phones built in, plus other phones with the app, make one shared network.
+
 **Where to start:** one campus or factory. Everyone can install the app in advance, so there are enough phones nearby, which is the hardest condition to meet in public.
 
 **Before recording the video:** speak to two or three people who run safety at a campus, factory or relief group. Ask what they do today when the network fails. Quote them only with permission.
@@ -54,7 +72,7 @@ These are proposals to test, not facts. Never present a customer, price or partn
 4. What is new, compared with Bitchat, Bridgefy, Briar and Meshtastic. Check each claim before using it.
 5. Proof: range, language, battery and fault-test results
 6. Why the phone: microphone, on-device AI, Bluetooth, location
-7. Business: first customer, who pays, path to phone makers
+7. Business: first customer, who pays, and the iQOO plan (built into iQOO phones, an app everywhere else, one shared network)
 8. Limits and next steps: nearby phones needed, no encryption yet, iPhone later
 
 ## Team video
