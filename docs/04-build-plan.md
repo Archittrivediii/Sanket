@@ -29,8 +29,9 @@ Tasks marked **Claude Code** are coding work. Tasks marked **Team** need people 
 - [x] **T9 (Claude Code): demo tools.** In debug builds only, add the neighbour filter, hop display and fake-reply button.
   - Check (Team): an SOS travels A to B to C to D, with the hop count shown.
   - Result, 17 December: the team reported a pass with three phones in total, so the longest line was A to B to C (two hops). Three hops is tested only in the simulator.
-- [ ] **T10 (Claude Code): survivor screens.** Home, confirm and status, following `01-requirements.md`. Include the 2-second hold to send. Show only this phone's own SOS, and "Carrying N SOS for others" with no details (R13). Speak and Read aloud come with T14, the last known position with T16, and Hindi labels with T18.
+- [x] **T10 (Claude Code): survivor screens.** Home, confirm and status, following `01-requirements.md`. Include the 2-second hold to send. Show only this phone's own SOS, and "Carrying N SOS for others" with no details (R13). Speak and Read aloud come with T14, the last known position with T16, and Hindi labels with T18.
   - Check: a typed SOS can be sent in under 20 seconds, and the 2-second hold works with nothing typed.
+  - Result (team, 19 December): all survivor-screen tests passed. The typed SOS took 25 seconds, almost all of it typing; the team accepted this.
 - [x] **T11 (Claude Code): trust.** Add responder key creation, QR enrolment, the signed responder list and reply checking. A phone counts as a responder only if its own key is in the signed list (R13).
   - Check: enrolled, unknown, altered and replayed replies each behave as `05-test-and-demo.md` describes.
 - [ ] **T12 (Claude Code): responder list.** Role filter, urgency order, Accept and Reject. Only responders and coordinators can open it (R13).
