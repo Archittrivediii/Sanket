@@ -66,6 +66,7 @@ Tasks marked **Claude Code** are coding work. Tasks marked **Team** need people 
 ## Sunday 20: prove and submit
 
 - [ ] **T20 (Team): fault and battery tests.** Work through the table in `05-test-and-demo.md` and write down the results.
+  - Not done: the team decided on 19 December there is no time before the deadline. Claim no fault-test, locked-relay-over-time or battery results beyond the T8 check; list them as next steps.
 - [ ] **T21 (Claude Code): fix only faults that break a Must requirement.** No new features.
 - [ ] **T22 (Claude Code): release.** Signed release APK, README with measured results, limits, setup steps and credits.
   - Check: a fresh clone builds by following the README alone.
