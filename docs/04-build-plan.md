@@ -52,8 +52,9 @@ Tasks marked **Claude Code** are coding work. Tasks marked **Team** need people 
 - [x] **T15 (Claude Code): on-device AI.** LiteRT-LM with Gemma 3 1B, packed inside the APK so every phone that installs the app has it (team decision, 18 December), with an 8-second limit (raised from 5 by team decision, 18 December) and strict JSON checking. The model file goes in `models/`, which is never committed.
   - Check (Team): suggestions appear as marked chips, and turning the model off changes nothing else. Record time and memory.
   - Result (team, 19 December, Motorola G85, Android 16): suggestions appear as marked chips; turning the model off changes nothing else. 7.7 seconds on the graphics chip and 1860 MB of app memory, just inside the 8-second limit, so some answers may still arrive late. The first phone run found a bug that lost suggestions whenever the model gave no place; fixed in sanket-T18b.
-- [ ] **T16 (Claude Code): place and last position.** Send place text and the last known position with its age.
+- [x] **T16 (Claude Code): place and last position.** Send place text and the last known position with its age.
   - Check: both reach the responder; an SOS still sends with neither.
+  - Result (team, 19 December, A Motorola G85, C a second OnePlus, outdoors): the place and position reached C with age, accuracy, distance and direction, and Open in map worked. With location refused the SOS still sent, with no position (after a fix: the saved position had still been sent). With Location switched off, the last saved position went with its age.
 - [ ] **T17 (Claude Code): coordinator screen.** One simple list with possible-duplicate groups and Split.
   - Check: two reports of one building form one group, and can be split.
 - [x] **T18 (Claude Code): readiness check and polish.** Readiness screen, clear permission prompts, large touch targets, dark theme, Hindi and English labels, and no crash when a permission is denied.
