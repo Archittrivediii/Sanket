@@ -14,11 +14,12 @@ Ties go to the higher technical score.
 
 ## Submission checklist
 
-The organisers ask for four things (confirmed by the team on 18 December 2026):
+The organisers ask for five things (confirmed by the team on 19 December 2026, replacing the list of 18 December):
 
-- [ ] Prototype: the working app (release APK) and the project repository, open to the judges
+- [ ] Prototype: the working app (release APK)
+- [ ] GitHub repository, open to the judges
 - [ ] Demo video
-- [ ] Prototype video
+- [ ] Team video
 - [ ] Pitch deck
 
 Also:
