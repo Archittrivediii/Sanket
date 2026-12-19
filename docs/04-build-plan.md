@@ -36,8 +36,9 @@ Tasks marked **Claude Code** are coding work. Tasks marked **Team** need people 
 - [x] **T11 (Claude Code): trust.** Add responder key creation, QR enrolment, the signed responder list and reply checking. A phone counts as a responder only if its own key is in the signed list (R13).
   - Check: enrolled, unknown, altered and replayed replies each behave as `05-test-and-demo.md` describes.
   - Phone result (team, 19 December): coordinator set up from the Mac tool, phone C enrolled itself, and A and B each scanned the signed list showing 1 responder. The terminal code first failed to scan; it is now drawn with coloured cells.
-- [ ] **T12 (Claude Code): responder list.** Role filter, urgency order, Accept and Reject. Only responders and coordinators can open it (R13).
+- [x] **T12 (Claude Code): responder list.** Role filter, urgency order, Accept and Reject. Only responders and coordinators can open it (R13).
   - Check (Team): with three phones, a typed SOS gets a verified "Acknowledged" over two hops. The relay phone never shows its details, on screen or in a notification.
+  - Result (team, 19 December; A Motorola G85, B OnePlus 10R, C a second OnePlus; demo line A-B-C): the typed SOS reached C as CRITICAL over 2 hops, and A showed "Acknowledged" 25 seconds after Accept, then "Help on the way". B showed only "Carrying 1 SOS for others". A fake reply showed as unverified and did not change the status. The AI was on throughout.
 
 **This is the first working prototype: the full loop from survivor to responder and back. No tag or video is needed yet; the videos are made in T19 and T23.**
 
