@@ -10,8 +10,9 @@ Tasks marked **Claude Code** are coding work. Tasks marked **Team** need people 
   - Check: `./gradlew test assembleDebug` succeeds.
 - [x] **T2 (Claude Code): range-test app.** Build `:rangetest` as described in `05-test-and-demo.md`, with the support check, send, receive and CSV export.
   - Check: the app installs and shows the support results.
-- [ ] **T3 (Team): range test.** Do the four runs at 50 m and 100 m in `05-test-and-demo.md`, then 25 or 75 m if needed, and fill in the results table. Film it, since this is proof for the video.
+- [x] **T3 (Team): range test.** Do the four runs at 50 m and 100 m in `05-test-and-demo.md`, then 25 or 75 m if needed, and fill in the results table. Film it, since this is proof for the video.
   - Check: the working distance is written down, with phone models.
+  - Result (team, 19 December): 30 to 40 m per hop, Motorola G85 to OnePlus 10R to a second OnePlus; two hops covered about 50 m in 45 to 50 seconds. Recorded in `05-test-and-demo.md`. Per-run counts were not recorded.
 - [x] **T4 (Claude Code): message format.** In `:core`, write the encoder, decoder, splitting, rejoining, signing and checking.
   - Check: every test vector in `03-message-protocol.md` matches byte for byte. Malformed input is rejected without a crash.
 - [x] **T5 (Claude Code): urgency rules.** One test per row of the table, and one per flag.

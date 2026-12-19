@@ -63,7 +63,7 @@ Each cell records messages received out of 20, as A to B / B to A, because phone
 | 19 or 20 at 50 m but not 100 m | Space them 50 m apart and claim 50 m |
 | Under 19 at 50 m | Use 25 m, add relay phones, or rely on long-range mode if it passed |
 
-**Measured by the team, 19 December 2026:** the working distance was **30 to 40 m per hop**, both A to B and B to C, in every condition tried. Two hops therefore cover about 60 to 80 m. Per-run counts and phone roles are still to be added. (An earlier informal trial on 18 December reached 50 to 60 m with phones held up; the lower figure is the one to claim.)
+**Measured by the team, 19 December 2026:** the working distance was **30 to 40 m per hop**, both A to B and B to C, in every condition tried. Two hops therefore cover about 60 to 80 m. Phones: A = Motorola G85 (Android 16), B = OnePlus 10R (Android 15), C = a second OnePlus. Over two hops, A to C about 50 m, the SOS arrived in about 45 to 50 seconds, inside the 60-second limit used to define the working distance. Per-run counts were not recorded. (An earlier informal trial on 18 December reached 50 to 60 m with phones held up; the lower figure is the one to claim.)
 
 Claim only distances you measured, with the phone models named.
 
