@@ -35,6 +35,7 @@ Tasks marked **Claude Code** are coding work. Tasks marked **Team** need people 
   - Result (team, 19 December): all survivor-screen tests passed. The typed SOS took 25 seconds, almost all of it typing; the team accepted this.
 - [x] **T11 (Claude Code): trust.** Add responder key creation, QR enrolment, the signed responder list and reply checking. A phone counts as a responder only if its own key is in the signed list (R13).
   - Check: enrolled, unknown, altered and replayed replies each behave as `05-test-and-demo.md` describes.
+  - Phone result (team, 19 December): coordinator set up from the Mac tool, phone C enrolled itself, and A and B each scanned the signed list showing 1 responder. The terminal code first failed to scan; it is now drawn with coloured cells.
 - [ ] **T12 (Claude Code): responder list.** Role filter, urgency order, Accept and Reject. Only responders and coordinators can open it (R13).
   - Check (Team): with three phones, a typed SOS gets a verified "Acknowledged" over two hops. The relay phone never shows its details, on screen or in a notification.
 
