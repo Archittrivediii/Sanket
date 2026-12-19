@@ -45,7 +45,13 @@ data class AiReply(
             val affected = json["affected"].let { if (it == null) null else (it as? Long ?: return null) }
             val injured = json["injured"].let { if (it == null) 0L else (it as? Long ?: return null) }
             val floor = json["floor"].let { if (it == null) null else (it as? Long ?: return null) }
-            val place = json["place"].let { if (it == null) null else (it as? String ?: return null) }
+            // Small models sometimes give the place as a list of words; that is still one place.
+            val place = when (val value = json["place"]) {
+                null -> null
+                is String -> value
+                is List<*> -> if (value.all { it is String }) value.joinToString(", ") else return null
+                else -> return null
+            }
             if (affected != null && affected !in 0..MOST_PEOPLE) return null
             if (injured !in 0..MOST_PEOPLE || (floor != null && floor !in -9..126)) return null
             if (place != null && place.toByteArray().size > MAX_PLACE_BYTES) return null
@@ -92,31 +98,21 @@ data class Suggestions(
             injured = ai.injured.takeIf { rules.injured == 0 && it > 0 },
             floor = null, // tested on 18 December: the model's floors were made up, and the rules read floors well
             // A "place" that is most of the message is the message copied back, not a place.
-            place = ai.place.takeIf { rules.place.isBlank() && (text.isBlank() || it!!.length * 2 <= text.trim().length) },
+            place = ai.place?.takeIf { rules.place.isBlank() && (text.isBlank() || it.length * 2 <= text.trim().length) },
         )
     }
 }
 
 /** The fixed instruction given to the model with the person's words. */
 object Prompt {
+    // Kept short on purpose: on a mid-range phone most of the time goes on reading this (tested 19 December).
+    // Floors are left out, because the model made them up and the rules read them well.
     fun build(text: String) = """
-        |You read emergency messages from India, in English, Hinglish or Hindi, and fill in a form.
-        |Reply with one JSON object only, no other words, with exactly these keys:
-        |"needs": a list from "rescue" (trapped or must be moved), "medical", "food", "water", "shelter", "other"
-        |"affected": number of people needing help, or null if not said
-        |"injured": number of injured people, 0 if not said
-        |"flags": a list from "insulin", "oxygen", "bleeding", "pregnant", "infant", "elderly" (grandparent or old person), "mobility" (cannot walk), "breathing" (trouble breathing or unconscious)
-        |"floor": the floor number if the message names one (ground = 0), otherwise null
-        |"place": the place words from the message, such as a landmark, otherwise null
-        |Use null or an empty list for anything the message does not say. Never guess.
-        |
-        |Message: building gir gayi, teesri manzil pe 3 log fase hain, ek ko chot lagi hai
-        |{"needs":["rescue","medical"],"affected":3,"injured":1,"flags":[],"floor":3,"place":null}
-        |
-        |Message: dada ji ko insulin chahiye, hum mandir ke peeche wali gali mein hain
-        |{"needs":["medical"],"affected":1,"injured":0,"flags":["insulin","elderly"],"floor":null,"place":"mandir ke peeche wali gali"}
-        |
-        |Message: ${text.replace("\n", " ").take(500)}
+        |Fill a form from an emergency message in English, Hinglish or Hindi. Reply with JSON only.
+        |"needs": any of rescue, medical, food, water, shelter, other. "affected": number of people, or null. "injured": number, or 0. "flags": any of insulin, oxygen, bleeding, pregnant, infant, elderly, mobility, breathing. "place": landmark words from the message, or null. Do not guess.
+        |Message: dada ji ko insulin chahiye, hum 3 log hain, mandir ke peeche wali gali
+        |{"needs":["medical"],"affected":3,"injured":0,"flags":["insulin","elderly"],"place":"mandir ke peeche wali gali"}
+        |Message: ${text.replace("\n", " ").take(300)}
         """.trimMargin()
 }
 

@@ -60,6 +60,23 @@ class SuggestionTest {
     }
 
     @Test
+    fun `an answer with no place still gives its other suggestions`() {
+        // Found on 19 December: a null place made the whole set of suggestions fail.
+        val ai = AiReply(setOf(Need.WATER), 2, 1, setOf(Flag.INFANT), null, null)
+        val suggested = Suggestions.from(SosDraft(), ai, "paani nahi hai, chhota bachcha hai")
+        assertEquals(setOf(Need.WATER), suggested.needs)
+        assertEquals(setOf(Flag.INFANT), suggested.flags)
+        assertNull(suggested.place)
+    }
+
+    @Test
+    fun `a place given as a list of words is read as one place`() {
+        val ai = AiReply.parse("""{"needs":["medical"],"affected":1,"injured":1,"flags":[],"place":["post office"]}""")!!
+        assertEquals("post office", ai.place)
+        assertNull(AiReply.parse("""{"needs":[],"place":[3]}"""))
+    }
+
+    @Test
     fun `a missing key means nothing to suggest`() {
         val ai = AiReply.parse("""{"needs":["food"],"affected":12,"flags":[],"floor":null}""")!!
         assertEquals(setOf(Need.FOOD), ai.needs)

@@ -28,6 +28,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.core.content.ContextCompat
 import org.sanket.app.CodeKind
+import org.sanket.app.BuildConfig
 import org.sanket.app.R
 import org.sanket.app.SanketApp
 import org.sanket.app.ai.AiState
@@ -179,7 +180,9 @@ private fun AiPanel() = Panel {
         }
     }
     last?.let {
-        Quiet(stringResource(if (it.valid) R.string.ai_last_run else R.string.ai_last_run_dropped, it.millis / 1000.0, it.memoryMb))
+        Quiet(stringResource(if (it.valid) R.string.ai_last_run else R.string.ai_last_run_dropped, it.millis / 1000.0, it.memoryMb, it.chip))
+        // Test builds only: what the model actually said, so the team can report it.
+        if (BuildConfig.DEBUG && it.answer != null) Quiet(stringResource(R.string.ai_last_answer, it.answer))
     }
     Quiet(stringResource(R.string.ai_terms))
 }
