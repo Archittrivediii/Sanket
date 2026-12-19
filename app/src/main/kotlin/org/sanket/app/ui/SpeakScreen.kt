@@ -1,5 +1,7 @@
 package org.sanket.app.ui
 
+import androidx.compose.runtime.CompositionLocalProvider
+import android.content.res.Configuration
 import java.util.Locale
 import androidx.compose.ui.platform.LocalConfiguration
 import android.Manifest
@@ -146,10 +148,20 @@ fun ReadAloudButton(draft: SosDraft) {
     val reader = remember { ReadAloud(context) }
     DisposableEffect(Unit) { onDispose { reader.close() } }
     val text = spoken(draft)
-    // Read in the app's language: Hindi labels with the Hindi voice, if the phone has one.
-    val hindi = LocalConfiguration.current.locales[0].language == "hi"
-    val voice = Locale.forLanguageTag(if (hindi) "hi-IN" else "en-IN")
-    OtherButton(stringResource(R.string.read_aloud)) { reader.say(text, voice) }
+    // Read in the app's language. The English text is kept ready for a phone with no Hindi voice.
+    val configuration = LocalConfiguration.current
+    val hindi = configuration.locales[0].language == "hi"
+    val englishConfiguration = remember(configuration) { Configuration(configuration).apply { setLocale(Locale.ENGLISH) } }
+    val englishContext = remember(englishConfiguration) { context.createConfigurationContext(englishConfiguration) }
+    var english = text
+    CompositionLocalProvider(LocalContext provides englishContext, LocalConfiguration provides englishConfiguration) {
+        english = spoken(draft)
+    }
+    var fellBack by remember { mutableStateOf(false) }
+    OtherButton(stringResource(R.string.read_aloud)) {
+        reader.say(text, Locale.forLanguageTag(if (hindi) "hi-IN" else "en-IN"), english) { fellBack = true }
+    }
+    if (fellBack) Quiet(stringResource(R.string.read_aloud_no_hindi))
 }
 
 @Composable

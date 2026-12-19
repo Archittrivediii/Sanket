@@ -152,17 +152,39 @@ class Voice(private val context: Context) {
     }
 }
 
-/** Reads text aloud with the phone's own voice, which works offline once installed. */
+/**
+ * Reads text aloud with the phone's own voice, which works offline once installed. Hindi text is
+ * read only by a Hindi voice that is installed on the phone; otherwise the English text is read,
+ * because an English voice reads Devanagari as silence.
+ */
 class ReadAloud(context: Context) {
     private var ready = false
+    private var waiting: (() -> Unit)? = null
     private val speech: TextToSpeech = TextToSpeech(context.applicationContext) { status ->
         ready = status == TextToSpeech.SUCCESS
+        if (ready) waiting?.invoke()
+        waiting = null
     }
 
-    fun say(text: String, locale: Locale = Locale.forLanguageTag("en-IN")) {
-        if (!ready) return
-        if (speech.isLanguageAvailable(locale) >= TextToSpeech.LANG_AVAILABLE) speech.language = locale
-        speech.speak(text, TextToSpeech.QUEUE_FLUSH, null, "sanket")
+    /** Returns false if it had to read [english] because [locale] has no installed voice. */
+    fun say(text: String, locale: Locale, english: String, onFallback: () -> Unit = {}) {
+        if (!ready) {
+            waiting = { say(text, locale, english, onFallback) } // a tap while the voice is still starting
+            return
+        }
+        if (locale.language == "en" || canRead(locale)) {
+            speech.speak(text, TextToSpeech.QUEUE_FLUSH, null, "sanket")
+            return
+        }
+        speech.language = Locale.forLanguageTag("en-IN")
+        speech.speak(english, TextToSpeech.QUEUE_FLUSH, null, "sanket")
+        onFallback()
+    }
+
+    private fun canRead(locale: Locale): Boolean {
+        if (speech.setLanguage(locale) < TextToSpeech.LANG_AVAILABLE) return false
+        val voice = speech.voice ?: return false
+        return TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED !in voice.features && !voice.isNetworkConnectionRequired
     }
 
     fun close() = speech.shutdown()

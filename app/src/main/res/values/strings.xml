@@ -337,4 +337,5 @@
     <string name="notify_bluetooth_off">Bluetooth is off. Turn it on to pass on SOS messages.</string>
     <string name="notify_permission">Open Sanket and allow Nearby devices</string>
     <string name="notify_unsupported">This phone cannot pass on SOS messages</string>
+    <string name="read_aloud_no_hindi">This phone has no Hindi voice, so it read in English. To add one: phone Settings → Text-to-speech → install the Hindi voice.</string>
 </resources>
