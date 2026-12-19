@@ -43,8 +43,9 @@ Tasks marked **Claude Code** are coding work. Tasks marked **Team** need people 
 
 - [x] **T13 (Claude Code): text rules.** Cover English, Hinglish and Devanagari, with number words and negation.
   - Check: scored on all 30 sentences, with results saved to `docs/results/language.md`. No missed Medical or Rescue.
-- [ ] **T14 (Claude Code): voice.** On-device recogniser for `hi-IN` and `en-IN`. The Hindi recogniser may return Hinglish speech in Devanagari, including English words such as "बिल्डिंग", so the rules must accept those too.
+- [x] **T14 (Claude Code): voice.** On-device recogniser for `hi-IN` and `en-IN`. The Hindi recogniser may return Hinglish speech in Devanagari, including English words such as "बिल्डिंग", so the rules must accept those too.
   - Check (Team): both languages work in airplane mode.
+  - Result (team, 19 December): on a Motorola G85 (Android 16), both offline packs were available, and Hindi/Hinglish and English speech both filled in the form correctly in airplane mode. Read aloud and the fallback to typing work. Vosk is not needed.
 - [ ] **T15 (Claude Code): on-device AI.** LiteRT-LM with Gemma 3 1B, packed inside the APK so every phone that installs the app has it (team decision, 18 December), with an 8-second limit (raised from 5 by team decision, 18 December) and strict JSON checking. The model file goes in `models/`, which is never committed.
   - Check (Team): suggestions appear as marked chips, and turning the model off changes nothing else. Record time and memory.
 - [ ] **T16 (Claude Code): place and last position.** Send place text and the last known position with its age.
