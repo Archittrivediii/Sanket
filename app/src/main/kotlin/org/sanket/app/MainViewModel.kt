@@ -187,8 +187,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     /** Works with Bluetooth off or not allowed: the SOS is saved and goes out once the radio can send. */
     private fun send(draft: SosDraft, updating: Int?) {
         val now = System.currentTimeMillis()
-        // Whatever position is saved now. The SOS never waits for GPS.
-        val location = position.fix.value?.location(now)
+        // Whatever position is saved now. The SOS never waits for GPS. If the person has since refused
+        // location, the saved position is not sent either: the screen promises that (found 19 December).
+        val location = if (position.isAllowed) position.fix.value?.location(now) else null
         val outgoing = compose(draft, saved.value.own, updating, now, location = location)
         app.scope.launch { node.send(outgoing.messages) }
         leaveSosScreens()
